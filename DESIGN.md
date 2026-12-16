@@ -107,8 +107,8 @@ Flat. Depth comes from the stamp's perforated cut edge and white sheets on the t
 - **Segmented yes/no/not sure:** three 48px options; selected fills with cancellation ink.
 - **Check list:** rows with a round tinted badge and a line-icon; title plus one-line note.
 - **Numbered steps:** a ringed number (fills green when done) beside a bold step and one-line note. Used where order matters: the own-AI-app path and the trainer setup guide. The own-AI path stays collapsed behind a full-width row until tapped, so it never reads as a required step.
-- **Settings button:** a 54px navy rounded-square button fixed at the bottom right, within thumb reach. Action docks leave an 82px gutter on the right so it never covers the primary button. A small red dot marks admin mode.
-- **Settings page:** full page with a navy top bar (Back, title). The list uses grouped rows (icon, label, chevron); each action opens its own sub-page, so only one task shows at a time. Admin mode shows a navy card with a seal instead of the sign-in row.
+- **Settings button:** a 54px navy rounded-square button fixed at the bottom right, within thumb reach. On Check it floats just above the action dock (lifted by the dock's live height), so the primary button stays full width; the Check page ends at the dock. A small red dot marks admin mode.
+- **Settings page:** full page with a navy top bar (Back, title). The list uses grouped rows (icon, label, chevron); each action opens its own sub-page, so only one task shows at a time. The ID card shows the trainer name and full trainer code. Admin mode shows a navy card with a seal instead of the sign-in row. Language lives only in the header.
 - **Path pills:** in-game navigation shown as small pills joined by chevrons; each chevron stays with its pill when wrapping.
 - **Draft field:** label, live character count against Wayfarer's limit, text, full-width copy button that inverts to "Copied".
 

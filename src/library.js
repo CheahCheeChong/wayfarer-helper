@@ -151,7 +151,7 @@ export async function handleLibrary(request, env, url, json, originOk) {
   // Who am I (trainer profile tied to this phone key)
   if (path === "/api/me") {
     const t = await db.prepare("SELECT name, code FROM trainers WHERE key_hash = ?").bind(keyHash).first();
-    return json({ trainer: t ? { name: t.name, codeEnd: t.code.slice(-4) } : null });
+    return json({ trainer: t ? { name: t.name, code: t.code, codeEnd: t.code.slice(-4) } : null });
   }
 
   // Register a trainer name + trainer code
@@ -203,7 +203,7 @@ export async function handleLibrary(request, env, url, json, originOk) {
       try { await db.prepare("UPDATE trainers SET name = ? WHERE code = ?").bind(name, t.code).run(); }
       catch { return json({ error: "name_taken" }, 409); }
     }
-    return json({ ok: true, name, codeEnd: code.slice(-4), recovery });
+    return json({ ok: true, name, code, codeEnd: code.slice(-4), recovery });
   }
 
   // Make a new recovery code (the old one stops working)

@@ -274,8 +274,10 @@
   .fab:active { transform: scale(.94); }
   .fab .icon { width: 24px; height: 24px; }
   .fab .dot { position: absolute; top: 7px; right: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--ink); }
-  .dock { padding-right: 82px; }
   main { padding-bottom: 84px; }
+  body.tab-check main { padding-bottom: 0; }
+  body.tab-check > footer { display: none; }
+  .fab { bottom: calc(var(--fab-lift, 0px) + 14px + env(safe-area-inset-bottom)); transition: transform .15s, bottom .2s cubic-bezier(.16, 1, .3, 1); }
 
   /* Settings page */
   body.in-settings > header, body.in-settings > main, body.in-settings > footer, body.in-settings .fab { display: none !important; }
@@ -633,10 +635,6 @@
         </ul>
       </div>
 
-      <div class="group">
-        <h3 data-t="language"></h3>
-        <div class="langrow"><button type="button" data-lang="en">English</button><button type="button" data-lang="ms">Melayu</button><button type="button" data-lang="zh">中文</button></div>
-      </div>
 
       <div class="group">
         <h3 data-t="adminHead"></h3>
@@ -863,6 +861,7 @@ const T = {
     recoveryIntro: "Lost your recovery code? Make a new one here. The old one stops working right away.",
     editIntro: "Change your name, or enter your new trainer code if you changed it in the game.",
     adminResetShort: "Reset recovery code",
+    trainerCodeLbl: "Trainer code",
     errors: {
       trainer_not_found: "No trainer with that name.",
       not_admin: "Admin key not accepted. Sign in again.",
@@ -1028,6 +1027,7 @@ const T = {
     recoveryIntro: "Hilang kod pemulihan? Jana yang baharu di sini. Kod lama terus tidak berfungsi.",
     editIntro: "Tukar nama anda, atau masukkan kod jurulatih baharu jika anda menukarnya dalam permainan.",
     adminResetShort: "Set semula kod",
+    trainerCodeLbl: "Kod jurulatih",
     errors: {
       trainer_not_found: "Tiada jurulatih dengan nama itu.",
       not_admin: "Kunci admin tidak diterima. Log masuk semula.",
@@ -1193,6 +1193,7 @@ const T = {
     recoveryIntro: "丢了恢复码？在这里生成新的，旧的会立即失效。",
     editIntro: "修改名称；如果在游戏中更换了训练师代码，请输入新代码。",
     adminResetShort: "重置恢复码",
+    trainerCodeLbl: "训练师代码",
     errors: {
       trainer_not_found: "找不到该名称的训练师。",
       not_admin: "管理员密钥无效，请重新登录。",
@@ -1515,6 +1516,8 @@ function thumbEl(id) { const w = el("span", "thumb"); const im = el("img"); im.l
 let currentTab = "check";
 function showTab(name, push) {
   currentTab = name;
+  document.body.classList.toggle("tab-check", name === "check");
+  requestAnimationFrame(placeFab);
   $("checkTab").hidden = name !== "check";
   $("libraryTab").hidden = name !== "library";
   $("mineTab").hidden = name !== "mine";
@@ -1771,7 +1774,7 @@ function renderSettings() {
   $("sp-list").hidden = !!spSub;
   SUBS.forEach(x => $("sp-" + x).hidden = spSub !== x);
   const av = $("spAvatar");
-  if (me) { av.className = "avatar"; av.textContent = me.name.slice(0, 1).toUpperCase(); $("spName").textContent = me.name; $("spSub").textContent = t("codeEnding") + " " + me.codeEnd; }
+  if (me) { av.className = "avatar"; av.textContent = me.name.slice(0, 1).toUpperCase(); $("spName").textContent = me.name; $("spSub").textContent = me.code ? t("trainerCodeLbl") + " " + String(me.code || "").replace(/(\d{4})(?=\d)/g, "$1 ") : t("codeEnding") + " " + me.codeEnd; }
   else { av.className = "avatar anon"; av.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>'; $("spName").textContent = t("anonymous"); $("spSub").textContent = t("anonShort"); }
   $("rowsAnon").hidden = !!me; $("rowsKnown").hidden = !me;
   $("adminOnBox").hidden = !isAdmin; $("adminOffBox").hidden = isAdmin;
@@ -1796,13 +1799,13 @@ let pageScroll = 0;
 function openSettings() {
   pageScroll = window.scrollY;
   document.body.classList.add("in-settings"); $("settingsPage").hidden = false;
-  spSub = null; go(null);
+  spSub = null; go(null); spScroll = 0; window.scrollTo({ top: 0 });
   try { history.pushState({ settings: 1 }, "", "#settings"); } catch {}
   $("spBack").focus({ preventScroll: true });
 }
 function hideSettings() {
   document.body.classList.remove("in-settings"); $("settingsPage").hidden = true; spSub = null;
-  window.scrollTo({ top: pageScroll });
+  window.scrollTo({ top: pageScroll }); requestAnimationFrame(placeFab);
 }
 function closeSettings() {
   if (history.state && history.state.settings) history.back(); else hideSettings();
@@ -1828,8 +1831,8 @@ $("mEditSave").onclick = async () => {
   note("editMsg", "");
   try {
     const r = await api("/api/trainer/update", { name: $("mName").value.trim(), code: $("mCode").value });
-    me = { name: r.name, codeEnd: r.codeEnd };
-    loadMe(); renderSettings();
+    me = { name: r.name, code: r.code, codeEnd: r.codeEnd };
+    await loadMe(); renderSettings();
     $("spTitle").textContent = t("mEdit");
     if (r.recovery) recoveryBlock($("editResult"), r.recovery, null, t("newRecoveryNote") + " " + t("recoveryNote"));
     note("editMsg", t("updated"));
@@ -1880,6 +1883,29 @@ $("resetGo").onclick = async () => {
     recoveryBlock($("resetResult"), d.recovery, `${t("resetFor")} ${d.name} · ${t("codeEnding")} ${d.codeEnd}`, t("resetHandover"));
   } catch (e) { note("resetMsg", errText(e), true); }
 };
+
+
+// ---- Keep the settings button just above the Check dock ----
+function placeFab() {
+  let lift = 0;
+  if (currentTab === "check") {
+    const dock = [...document.querySelectorAll("#checkTab .dock")].find(d => d.offsetParent !== null);
+    if (dock) {
+      const r = dock.getBoundingClientRect();
+      // dock is pinned to the bottom (sticky) or sitting at the end of the page
+      if (r.bottom >= window.innerHeight - 2) lift = r.height - 6;
+      else lift = Math.max(0, window.innerHeight - r.top - 6);
+    }
+  }
+  document.documentElement.style.setProperty("--fab-lift", Math.round(lift) + "px");
+}
+window.addEventListener("scroll", placeFab, { passive: true });
+window.addEventListener("resize", placeFab);
+if ("ResizeObserver" in window) {
+  const ro = new ResizeObserver(placeFab);
+  document.querySelectorAll("#checkTab .dock").forEach(d => ro.observe(d));
+}
+document.addEventListener("click", () => requestAnimationFrame(placeFab), true);
 
 // ---- Start ----
 checkAdmin().then(() => { $("fabDot").hidden = !isAdmin; });
