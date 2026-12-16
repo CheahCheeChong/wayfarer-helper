@@ -398,7 +398,41 @@
   .gdots button { width: 10px; height: 10px; padding: 0; border-radius: 999px; border: 0; background: #C3CEDD; cursor: pointer; transition: width .3s cubic-bezier(.16, 1, .3, 1), background .2s; }
   .gdots button[aria-current="step"] { width: 24px; background: var(--ink); }
   #gCopied { width: auto; padding: 0 18px; margin-top: 4px; }
-  @media (prefers-reduced-motion: reduce) { .gscene, .gfinger, .gtoast, .gdots button { transition: none; } .gfinger.tap::after { animation: none; } }
+
+  .gscreen2 { position: relative; width: 230px; height: 476px; border-radius: 26px; overflow: hidden; background: linear-gradient(180deg, #F8FDFB 0%, #EEF9F4 100%); font-family: var(--ui); box-shadow: inset 4px 0 0 #9FE0BE, inset -4px 0 0 #6FC9C2; }
+  .gscreen2 .gt { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-weight: 600; letter-spacing: .06em; text-align: center; }
+  .gscreen2 .gcodet { transform: translate(0, -50%); font-weight: 700; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .gscreen2 .gtab { font-weight: 500; letter-spacing: .03em; padding: 3px 4px; border-radius: 6px; transition: background .2s; }
+  .gscreen2 .gtab.pressed { background: rgba(59, 191, 160, .15); }
+  .gscreen2 .gu { position: absolute; background: #3E5F63; border-radius: 2px; }
+  .gscreen2 .gc { position: absolute; border-radius: 50%; }
+  .gscreen2 .gl { position: absolute; height: 1px; background: #D6E6E1; }
+  .gscreen2 .gbar2 { position: absolute; border-radius: 4px; }
+  .gscreen2 .ga2 { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; align-content: center; gap: 1px; color: #3BBFA0; border-radius: 10px; transition: background .2s; }
+  .gscreen2 .ga2 b { letter-spacing: .03em; font-weight: 800; white-space: nowrap; }
+  .gscreen2 .ga2 svg { fill: #3BBFA0; }
+  .gscreen2 .ga2.pressed { background: rgba(59, 191, 160, .15); }
+  .gscreen2 .gcam { position: absolute; transform: translate(-50%, -50%); color: #A3B5B5; }
+  .gscreen2 .gcam svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; }
+  .gscreen2 .gico2 { position: absolute; border-radius: 50%; border: 1.5px solid #B8C7C7; display: grid; place-items: center; color: #7E9696; transition: background .2s, color .2s, border-color .2s; }
+  .gscreen2 .gico2 svg { width: 52%; height: 52%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .gscreen2 .gico2.pressed { background: #3BBFA0; color: #fff; border-color: #3BBFA0; }
+  .gscreen2 .gqr2 { position: absolute; background: #fff; box-shadow: 0 0 0 4px #E3F3EC; }
+  .gscreen2 .gqr2 i { position: absolute; border-radius: 3px; opacity: .7; background-image: repeating-linear-gradient(90deg, #26343B 0 6px, transparent 6px 11px), repeating-linear-gradient(0deg, #26343B 0 5px, transparent 5px 10px); background-blend-mode: multiply; }
+  .gscreen2 .gpill { position: absolute; border: 2px solid #3BBFA0; border-radius: 999px; color: #3BBFA0; font-weight: 800; letter-spacing: .12em; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .gscreen2 .gpill svg { fill: none; stroke: #3BBFA0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .gscreen2 .ginput { position: absolute; border: 1.5px solid #3BBFA0; border-radius: 999px; color: #B9C6C6; display: grid; place-items: center; letter-spacing: .06em; background: #fff; }
+  .gscreen2 .gtoast2 { position: absolute; left: 50%; top: 52.46%; transform: translate(-50%, 12px); opacity: 0; background: #3E5F63; color: #fff; font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 999px; transition: opacity .25s, transform .35s cubic-bezier(.16, 1, .3, 1); white-space: nowrap; }
+  .gscreen2 .gtoast2.show { opacity: 1; transform: translate(-50%, 0); }
+  .gmap2 { background: linear-gradient(180deg, #B8EDC6 0%, #9FE0BA 100%); }
+
+  .gpin2 { position: absolute; left: 50%; top: 52%; width: 22px; height: 22px; border-radius: 50%; background: #3E5F63; border: 4px solid #fff; transform: translate(-50%, -50%); box-shadow: 0 0 0 10px rgba(62, 95, 99, .15); }
+  .gav-map2 { position: absolute; left: 14px; bottom: 18px; width: 50px; height: 50px; border-radius: 50%; background: #fff; border: 3px solid #3BBFA0; display: grid; place-items: center; color: #3E5F63; transition: background .2s; }
+  .gav-map2 .icon { width: 26px; height: 26px; }
+  .gav-map2.pressed { background: #DDF5EC; }
+  .gphone { width: 246px; height: 492px; border-radius: 34px; background: #1B2A3A; }
+  .gscreen.gscreen2 { width: 230px; height: 476px; }
+  @media (prefers-reduced-motion: reduce) { .gscene, .gfinger, .gtoast2, .gtoast, .gdots button { transition: none; } .gfinger.tap::after { animation: none; } }
 
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { .postmark.strike, .postmark.pending svg, .spinner { animation: none; } }
@@ -426,6 +460,10 @@
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="i-useradd-f" viewBox="0 0 24 24"><circle cx="13.5" cy="7.5" r="4.3"/><path d="M5.5 21c.9-4.6 4-7.3 8-7.3s7.1 2.7 8 7.3z"/><path d="M1.5 10.5h6M4.5 7.5v6" stroke="#3BBFA0" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-search-f" viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 3.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/><path d="M14.6 16.9l2.3-2.3 5.4 5.4-2.3 2.3z"/></symbol>
+  <symbol id="i-mail-f" viewBox="0 0 24 24"><path d="M2.5 9.2L12 3l9.5 6.2V20a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1z"/><path d="M5 9.5h14v5.2l-7 3.6-7-3.6z" fill="#EEF9F4"/><circle cx="12" cy="12.6" r="2.2"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M14 5l7 6-7 6v-3.5c-5 0-8 1.5-11 5 1-5.5 4-9.5 11-10z"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/></symbol>
@@ -709,32 +747,73 @@
           <li><span class="num" aria-hidden="true">1</span><div>
             <b data-t="setup1"></b>
             <div id="guideSlotSetup"><div class="guide" id="guide">
-              <div class="gphone" aria-hidden="true"><div class="gscreen" id="gScreen">
-                <div class="gscene gmap" data-scene="0">
-                  <svg class="groads" viewBox="0 0 200 360" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M-10 250 Q 80 210 210 230" stroke-width="10"/><path d="M60 -10 Q 90 160 40 370" stroke-width="8"/><path d="M140 -10 L 160 370" stroke-width="6"/><path d="M-10 90 L 210 120" stroke-width="5"/></g><g fill="#B9D4C4"><circle cx="110" cy="60" r="14"/><circle cx="30" cy="170" r="10"/><circle cx="175" cy="300" r="16"/></g></svg>
-                  <span class="gpin"></span>
-                  <span class="gav gav-map" data-target><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span>
-                </div>
-                <div class="gscene" data-scene="1">
-                  <div class="gtabs"><span class="on">ME</span><span data-target>FRIENDS</span><span>SOCIAL</span></div>
-                  <span class="gav gav-lg"></span>
-                  <span class="gbar w60"></span><span class="gbar w40"></span>
-                  <div class="gcards"><span></span><span></span><span></span><span></span></div>
-                </div>
-                <div class="gscene" data-scene="2">
-                  <div class="gtabs"><span>ME</span><span class="on">FRIENDS</span><span>SOCIAL</span></div>
-                  <div class="gact"><span class="gav gav-sm"></span><span class="ga" data-target><svg class="icon" aria-hidden="true"><use href="#i-useradd"/></svg>ADD FRIEND</span><span class="ga"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>SEARCH</span><span class="ga"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>INVITE</span></div>
-                  <div class="grows"><span></span><span></span><span></span><span></span></div>
-                </div>
-                <div class="gscene gcodescene" data-scene="3">
-                  <div class="gtabs two"><span class="on">TRAINER CODE</span><span>2D CODE</span></div>
-                  <span class="gav gav-lg"></span>
-                  <span class="gname">YourName</span>
-                  <div class="gcoderow"><b>1234 5678 9012</b><span class="gico" data-target><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></span><span class="gico gref"><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg></span></div>
-                  <span class="gqr"></span>
-                  <span class="gshare">SHARE CODE</span>
-                  <span class="gtoast" id="gToast">Copied</span>
-                </div>
+              <div class="gphone" aria-hidden="true"><div class="gscreen gscreen2" id="gScreen">
+                <div class="gscene gmap2" data-scene="0"><svg class="groads" viewBox="0 0 200 400" preserveAspectRatio="none"><g fill="none" stroke="#E9FBEF" stroke-linecap="round"><path d="M-10 270 Q 80 230 210 250" stroke-width="12"/><path d="M60 -10 Q 95 180 40 410" stroke-width="9"/><path d="M150 -10 L 165 410" stroke-width="7"/><path d="M-10 100 L 210 135" stroke-width="6"/></g><g fill="#7FD3A8"><circle cx="112" cy="62" r="14"/><circle cx="28" cy="185" r="10"/><circle cx="176" cy="330" r="16"/></g></svg>
+<span class="gpin2"></span>
+<span class="gav-map2" data-target><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span></div>
+                <div class="gscene" data-scene="1"><span class="gt gtab" style="left:18.14%;top:4.10%;color:#3E5F63;font-size:9.7px">ME</span>
+<span class="gt gtab" data-target style="left:50.00%;top:4.10%;color:#A3B5B5;font-size:9.7px">FRIENDS</span>
+<span class="gt gtab" style="left:79.66%;top:4.10%;color:#A3B5B5;font-size:9.7px">SOCIAL</span>
+<span class="gu" style="left:8.47%;width:19.49%;top:9.51%;height:1.9px"></span>
+<span class="gc" style="left:33.90%;top:14.34%;width:74.1px;height:74.1px;background:#CFE2EC"></span>
+<span class="gbar2" style="left:33.90%;top:32.79%;width:32.20%;height:9.4px;background:#5C7A80"></span>
+<span class="gbar2" style="left:38.98%;top:36.07%;width:22.03%;height:6.2px;background:#C9D8D8"></span>
+<span class="gbar2" style="left:11.86%;top:42.62%;width:36.44%;height:64.3px;background:#fff;border-radius:9.4px;box-shadow:0 0 0 1px #D6E6E1"></span>
+<span class="gbar2" style="left:51.69%;top:42.62%;width:36.44%;height:64.3px;background:#fff;border-radius:9.4px;box-shadow:0 0 0 1px #D6E6E1"></span>
+<span class="gbar2" style="left:11.86%;top:58.20%;width:36.44%;height:64.3px;background:#fff;border-radius:9.4px;box-shadow:0 0 0 1px #D6E6E1"></span>
+<span class="gbar2" style="left:51.69%;top:58.20%;width:36.44%;height:64.3px;background:#fff;border-radius:9.4px;box-shadow:0 0 0 1px #D6E6E1"></span></div>
+                <div class="gscene" data-scene="2"><span class="gt gtab" style="left:18.14%;top:4.10%;color:#A3B5B5;font-size:9.7px">ME</span>
+<span class="gt gtab" style="left:50.00%;top:4.10%;color:#3E5F63;font-size:9.7px">FRIENDS</span>
+<span class="gt gtab" style="left:79.66%;top:4.10%;color:#A3B5B5;font-size:9.7px">SOCIAL</span>
+<span class="gt" style="left:50.00%;top:6.72%;color:#A3B5B5;font-size:7.8px;font-weight:600">439</span>
+<span class="gu" style="left:37.63%;width:24.75%;top:9.51%;height:1.9px"></span>
+<span class="gc" style="left:8.47%;top:11.72%;width:32.7px;height:32.7px;background:#CFE2EC"></span>
+<span class="gc" style="left:19.83%;top:11.39%;width:8.6px;height:8.6px;background:#47C78E;border:2px solid #fff"></span>
+<span class="gt" style="left:15.59%;top:19.84%;color:#A3B5B5;font-size:7.4px">YourName</span>
+<span class="ga2" data-target style="left:38.64%;top:16.07%;width:46.0px;height:42.9px"><svg viewBox="0 0 24 24" style="width:20.3px;height:20.3px"><use href="#i-useradd-f"/></svg><b style="font-size:7.8px">ADD FRIEND</b></span>
+<span class="ga2" style="left:61.53%;top:16.07%;width:46.0px;height:42.9px"><svg viewBox="0 0 24 24" style="width:20.3px;height:20.3px"><use href="#i-search-f"/></svg><b style="font-size:7.8px">SEARCH</b></span>
+<span class="ga2" style="left:84.41%;top:16.07%;width:46.0px;height:42.9px"><svg viewBox="0 0 24 24" style="width:20.3px;height:20.3px"><use href="#i-mail-f"/></svg><b style="font-size:7.8px">INVITE</b></span>
+<span class="gl" style="left:7.63%;width:84.75%;top:24.59%"></span>
+<span class="gc" style="left:8.47%;top:28.93%;width:32.7px;height:32.7px;background:#E1ECF2"></span>
+<span class="gbar2" style="left:28.81%;top:26.64%;width:33.90%;height:7.8px;background:#5C7A80"></span>
+<span class="gbar2" style="left:28.81%;top:29.10%;width:6.78%;height:5.5px;background:#C9D8D8"></span>
+<span class="gbar2" style="left:37.29%;top:32.38%;width:10.17%;height:23.4px;background:#F3B6D6;border-radius:8px"></span>
+<span class="gbar2" style="left:50.85%;top:33.20%;width:38.98%;height:6.2px;background:#C9D8D8"></span>
+<span class="gl" style="left:7.63%;width:84.75%;top:39.75%"></span>
+<span class="gc" style="left:8.47%;top:44.51%;width:32.7px;height:32.7px;background:#E1ECF2"></span>
+<span class="gbar2" style="left:28.81%;top:42.21%;width:33.90%;height:7.8px;background:#5C7A80"></span>
+<span class="gbar2" style="left:28.81%;top:44.67%;width:6.78%;height:5.5px;background:#C9D8D8"></span>
+<span class="gbar2" style="left:37.29%;top:47.95%;width:10.17%;height:23.4px;background:#F3B6D6;border-radius:8px"></span>
+<span class="gbar2" style="left:50.85%;top:48.77%;width:38.98%;height:6.2px;background:#C9D8D8"></span>
+<span class="gl" style="left:7.63%;width:84.75%;top:55.33%"></span>
+<span class="gc" style="left:8.47%;top:60.08%;width:32.7px;height:32.7px;background:#E1ECF2"></span>
+<span class="gbar2" style="left:28.81%;top:57.79%;width:33.90%;height:7.8px;background:#5C7A80"></span>
+<span class="gbar2" style="left:28.81%;top:60.25%;width:6.78%;height:5.5px;background:#C9D8D8"></span>
+<span class="gbar2" style="left:37.29%;top:63.52%;width:10.17%;height:23.4px;background:#F3B6D6;border-radius:8px"></span>
+<span class="gbar2" style="left:50.85%;top:64.34%;width:38.98%;height:6.2px;background:#C9D8D8"></span>
+<span class="gl" style="left:7.63%;width:84.75%;top:70.90%"></span>
+<span class="gc" style="left:8.47%;top:75.66%;width:32.7px;height:32.7px;background:#E1ECF2"></span>
+<span class="gbar2" style="left:28.81%;top:73.36%;width:33.90%;height:7.8px;background:#5C7A80"></span>
+<span class="gbar2" style="left:28.81%;top:75.82%;width:6.78%;height:5.5px;background:#C9D8D8"></span>
+<span class="gbar2" style="left:37.29%;top:79.10%;width:10.17%;height:23.4px;background:#F3B6D6;border-radius:8px"></span>
+<span class="gbar2" style="left:50.85%;top:79.92%;width:38.98%;height:6.2px;background:#C9D8D8"></span>
+<span class="gl" style="left:7.63%;width:84.75%;top:86.48%"></span></div>
+                <div class="gscene" data-scene="3"><span class="gt gtab" style="left:32.54%;top:4.10%;color:#3E5F63;font-size:9.7px">TRAINER CODE</span>
+<span class="gt gtab" style="left:67.29%;top:4.10%;color:#A3B5B5;font-size:9.7px">2D CODE</span>
+<span class="gu" style="left:18.14%;width:28.98%;top:7.79%;height:1.9px"></span>
+<span class="gcam" style="left:67.29%;top:6.39%;width:11.7px;height:9.4px"><svg viewBox="0 0 24 24"><use href="#i-camera"/></svg></span>
+<span class="gc" style="left:42.03%;top:11.89%;width:36.6px;height:36.6px;background:#CFE2EC"></span>
+<span class="gt" style="left:50.00%;top:22.54%;color:#6F8A8C;font-size:10.1px;font-weight:500">YourName</span>
+<span class="gt gcodet" style="left:23.22%;top:26.64%;color:#3E5F63;font-size:11.3px">1234 5678 9012</span>
+<span class="gico2" data-target style="left:66.10%;top:24.92%;width:16.4px;height:16.4px"><svg viewBox="0 0 24 24"><use href="#i-copy"/></svg></span>
+<span class="gico2 gref2" style="left:75.42%;top:24.92%;width:16.4px;height:16.4px"><svg viewBox="0 0 24 24"><use href="#i-redo"/></svg></span>
+<span class="gqr2" style="left:24.24%;top:30.49%;width:51.19%;height:118.1px;border-radius:10.1px"><i style="inset:11.7px"></i></span>
+<span class="gpill" style="left:22.54%;top:58.36%;width:54.92%;height:27.3px;font-size:9.7px"><svg viewBox="0 0 24 24" style="width:13.3px;height:13.3px"><use href="#i-share"/></svg>SHARE CODE</span>
+<span class="gl" style="left:3.39%;width:31.36%;top:69.02%"></span><span class="gl" style="left:65.25%;width:31.36%;top:69.02%"></span>
+<span class="gt" style="left:50.00%;top:69.02%;color:#A3B5B5;font-size:6.9px">ADD FRIEND</span>
+<span class="gt" style="left:50.00%;top:76.23%;color:#5C7A80;font-size:8.7px;font-weight:600;white-space:normal;width:71.19%;line-height:1.25">Send a Friend Request by entering or scanning your friend’s Trainer Code.</span>
+<span class="ginput" style="left:16.61%;top:81.31%;width:66.61%;height:23.4px;font-size:9.2px">0000&nbsp;&nbsp;0000&nbsp;&nbsp;0000</span>
+<span class="gtoast2" id="gToast">Copied</span></div>
                 <span class="gfinger" id="gFinger"></span>
               </div></div>
               <p class="gcap" id="gCap" aria-live="polite"></p>
@@ -849,7 +928,7 @@
 </section>
 
 <script>
-const APP_VERSION = "2026-12-16.3 (trainer code walkthrough in Edit)";
+const APP_VERSION = "2026-12-16.4 (GO-style walkthrough)";
 // API location. Leave empty when the Worker serves this page (the default setup).
 const WORKER_URL = "";
 
@@ -2142,10 +2221,8 @@ function gClear() { G.timers.forEach(clearTimeout); G.timers = []; G.token++; }
 function gLater(fn, ms) { const tok = G.token; G.timers.push(setTimeout(() => { if (tok === G.token) fn(); }, ms)); }
 function gTargetPos(i) {
   const scene = document.querySelector(`.gscene[data-scene="${i}"]`), tgt = scene.querySelector("[data-target]");
-  // layout position inside the scene (ignores the slide-in transform)
-  let x = tgt.offsetWidth / 2, y = tgt.offsetHeight / 2, n = tgt;
-  while (n && n !== scene) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
-  return { x, y, tgt };
+  const sr = scene.getBoundingClientRect(), r = tgt.getBoundingClientRect();
+  return { x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2, tgt };
 }
 function gShow(i) {
   gClear();
