@@ -537,6 +537,7 @@ $("go").onclick = async () => {
     });
     const data = await r.json().catch(() => ({}));
     clearTimeout(giveUp);
+    if (!r.ok && !data.error && [502, 504, 522, 524].includes(r.status)) data.error = "ai_slow";
     if (!r.ok) { const e = new Error(data.error || "default"); e.detail = (data.error || "HTTP " + r.status) + (data.status ? " " + data.status : ""); throw e; }
     setBusy(false); msg("");
     showResult(data);
