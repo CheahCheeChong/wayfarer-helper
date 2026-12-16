@@ -265,6 +265,17 @@ export async function handleLibrary(request, env, url, json, originOk) {
     return json({ ok: true, id });
   }
 
+  // One of my nominations, any status (owner only)
+  let mm = path.match(/^\/api\/mine\/([a-f0-9-]{36})$/);
+  if (mm) {
+    const row = await db.prepare(`SELECT n.id, n.title, n.description, n.supporting, n.object_guess, n.rating, n.checks, n.issues,
+        n.status, n.reason, n.created, n.decided, n.trainer_code IS NULL AS anonymous, t.name AS trainer
+      FROM nominations n LEFT JOIN trainers t ON t.code = n.trainer_code
+      WHERE n.id = ? AND n.owner_hash = ?`).bind(mm[1], keyHash).first();
+    if (!row) return json({ error: "not_found" }, 404);
+    return json(parseRow(row));
+  }
+
   // My nominations (all statuses)
   if (path === "/api/mine") {
     const { results } = await db.prepare(`SELECT id, title, rating, status, reason, created, decided, trainer_code IS NULL AS anonymous

@@ -248,6 +248,7 @@
   .meta b { display: block; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
   .meta .by { font-size: .8125rem; color: var(--ink-2); margin-top: 2px; }
   .meta .why { font-size: .875rem; color: var(--ink); margin-top: 6px; }
+  .meta .why { display: block; }
   .meta .row { display: flex; gap: 6px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 12px 12px 88px; }
   .actions .mini { min-height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-weight: 600; font-size: .875rem; cursor: pointer; }
@@ -268,6 +269,8 @@
   .detail .sec { margin-top: 16px; }
   .detail .sec h3 { font: 600 .8125rem/1.2 var(--ui); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: 0 0 6px; }
   .detail .sec p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .detail .dcopy { margin-top: 10px; }
+  .item button.open .meta b { color: var(--ink); }
   .admin { margin-top: 26px; }
 
   /* Floating settings button */
@@ -536,18 +539,6 @@
       <p class="status" id="libMsg" role="status" aria-live="polite"></p>
       <div style="margin:10px 0 24px"><button type="button" class="btn btn-quiet" id="libMore" hidden data-t="loadMore"></button></div>
     </div>
-    <div id="libDetail" class="detail" hidden>
-      <button type="button" class="linkbtn" id="libBack">← <span data-t="back"></span></button>
-      <div class="stamp-wrap detail-photo"><div class="stamp" aria-hidden="true" style="cursor:default;width:100%"><span class="stamp-inner" id="dPhoto"></span></div></div>
-      <h2 id="dTitleH"></h2>
-      <div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip" id="dStatus"></span><span class="note" style="margin:0" id="dBy"></span></div>
-      <div class="sec" id="dReasonSec"><h3 data-t="reasonLabel"></h3><p id="dReason"></p></div>
-      <div class="sec" id="dDescSec"><h3 data-t="fDesc"></h3><p id="dDescP"></p></div>
-      <div class="sec" id="dSuppSec"><h3 data-t="fSupp"></h3><p id="dSuppP"></p></div>
-      <div class="sec" id="dChecksSec"><h3 data-t="aiCheck"></h3><ul class="checks sheet" id="dChecks" style="margin-top:0"></ul></div>
-      <div class="admin" id="dAdmin" hidden><button type="button" class="btn btn-quiet" id="dAdminDel" style="color:var(--bad);border-color:var(--bad)" data-t="adminDelete"></button></div>
-      <div style="height:28px"></div>
-    </div>
   </section>
 
   <!-- MINE -->
@@ -604,6 +595,23 @@
     <p class="status" id="mineMsg" role="status" aria-live="polite"></p>
 
     <div style="height:28px"></div>
+  </section>
+
+  <!-- DETAIL (Library or Mine) -->
+  <section id="detailView" hidden>
+    <div id="libDetail" class="detail">
+      <button type="button" class="linkbtn" id="libBack">← <span data-t="back"></span></button>
+      <div class="stamp-wrap detail-photo"><div class="stamp" aria-hidden="true" style="cursor:default;width:100%"><span class="stamp-inner" id="dPhoto"></span></div></div>
+      <h2 id="dTitleH"></h2>
+      <div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip" id="dStatus"></span><span class="note" style="margin:0" id="dBy"></span></div>
+      <div class="sec" id="dReasonSec"><h3 data-t="reasonLabel"></h3><p id="dReason"></p></div>
+      <div class="sec" id="dTitleSec" hidden><h3 data-t="fTitle"></h3><p id="dTitleP"></p><button type="button" class="copy dcopy" data-copy="dTitleP"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="copyTitle"></span></button></div>
+      <div class="sec" id="dDescSec"><h3 data-t="fDesc"></h3><p id="dDescP"></p><button type="button" class="copy dcopy" data-copy="dDescP" hidden><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="copyDesc"></span></button></div>
+      <div class="sec" id="dSuppSec"><h3 data-t="fSupp"></h3><p id="dSuppP"></p><button type="button" class="copy dcopy" data-copy="dSuppP" hidden><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="copySupp"></span></button></div>
+      <div class="sec" id="dChecksSec"><h3 data-t="aiCheck"></h3><ul class="checks sheet" id="dChecks" style="margin-top:0"></ul></div>
+      <div class="admin" id="dAdmin" hidden><button type="button" class="btn btn-quiet" id="dAdminDel" style="color:var(--bad);border-color:var(--bad)" data-t="adminDelete"></button></div>
+      <div style="height:28px"></div>
+    </div>
   </section>
 </main>
 <footer data-t="footer"></footer>
@@ -1248,7 +1256,7 @@ function render() {
   }
   if (typeof spSub !== "undefined" && !$("settingsPage").hidden) renderSettings();
   if (typeof currentTab !== "undefined") {
-    if (currentTab === "library" && !$("libList").hidden) loadLibrary(true);
+    if (currentTab === "library" && $("detailView").hidden) loadLibrary(true);
     if (currentTab === "mine") loadMine();
     if (me && $("pa-me-l")) $("pa-me-l").textContent = me.name;
   }
@@ -1529,7 +1537,8 @@ function showTab(name, push) {
   document.querySelectorAll("[data-tab]").forEach(b => { if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (push !== false) { try { history.replaceState(null, "", name === "check" ? location.pathname : "#" + name); } catch {} }
   window.scrollTo({ top: 0 });
-  if (name === "library") { $("libDetail").hidden = true; $("libList").hidden = false; loadLibrary(true); }
+  $("detailView").hidden = true;
+  if (name === "library") { $("libList").hidden = false; loadLibrary(true); }
   if (name === "mine") { loadMe(); loadMine(); }
 }
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -1585,7 +1594,7 @@ async function loadLibrary(reset) {
       row.appendChild(el("span", "by", (it.trainer || t("anonBy")) + " · " + fmtDate(it.decided)));
       m.appendChild(row);
       if (it.status === "rejected" && it.reason) m.appendChild(el("span", "why", it.reason));
-      open.appendChild(m); open.onclick = () => openDetail(it.id);
+      open.appendChild(m); open.appendChild(chev()); open.onclick = () => openDetail(it.id, "library");
       li.appendChild(open); ul.appendChild(li);
     });
     ul.hidden = !ul.children.length;
@@ -1603,20 +1612,33 @@ document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => {
 });
 $("libMore").onclick = () => { libPage++; loadLibrary(false); };
 
-let detailId = null;
-async function openDetail(id) {
-  detailId = id;
-  $("libList").hidden = true; $("libDetail").hidden = false; window.scrollTo({ top: 0 });
+let detailId = null, detailFrom = "library", detailScroll = 0;
+function closeDetail() {
+  $("detailView").hidden = true;
+  $(detailFrom === "mine" ? "mineTab" : "libraryTab").hidden = false;
+  document.querySelector(".rule").hidden = detailFrom === "mine";
+  window.scrollTo(0, detailScroll); requestAnimationFrame(placeFab);
+}
+async function openDetail(id, from) {
+  detailId = id; detailFrom = from || "library"; detailScroll = window.scrollY;
+  $("libraryTab").hidden = true; $("mineTab").hidden = true; $("detailView").hidden = false;
+  document.querySelector(".rule").hidden = true;
+  window.scrollTo(0, 0);
+  const owner = detailFrom === "mine";
   $("dTitleH").textContent = t("loading");
-  ["dReasonSec", "dDescSec", "dSuppSec", "dChecksSec"].forEach(x => $(x).hidden = true);
-  $("dPhoto").replaceChildren();
+  ["dReasonSec", "dTitleSec", "dDescSec", "dSuppSec", "dChecksSec"].forEach(x => $(x).hidden = true);
+  document.querySelectorAll(".dcopy").forEach(b => b.hidden = !owner);
+  $("dPhoto").replaceChildren(); $("dAdmin").hidden = true;
   try {
-    const r = await fetch(`/api/nominations/${id}`); const d = await r.json();
-    if (!r.ok) throw new Error(d.error || "default");
+    const d = owner ? await api(`/api/mine/${id}`, {}) : await (async () => {
+      const r = await fetch(`/api/nominations/${id}`); const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "default"); return j;
+    })();
     const im = el("img"); im.alt = ""; im.src = `/img/${id}/full`; $("dPhoto").replaceChildren(im);
     $("dTitleH").textContent = d.title;
+    $("dTitleP").textContent = d.title; $("dTitleSec").hidden = !owner;
     const c = $("dStatus"); c.className = "chip " + d.status; c.textContent = t(d.status);
-    $("dBy").textContent = (d.trainer || t("anonBy")) + " · " + fmtDate(d.decided);
+    $("dBy").textContent = (d.anonymous || !d.trainer ? t("anonBy") : d.trainer) + " · " + fmtDate(d.decided || d.created);
     $("dReason").textContent = d.reason || ""; $("dReasonSec").hidden = !(d.status === "rejected" && d.reason);
     $("dDescP").textContent = d.description || ""; $("dDescSec").hidden = !d.description;
     $("dSuppP").textContent = d.supporting || ""; $("dSuppSec").hidden = !d.supporting;
@@ -1629,11 +1651,11 @@ async function openDetail(id) {
       ul.appendChild(li);
     });
     $("dChecksSec").hidden = !(d.checks && d.checks.length);
-    $("dAdmin").hidden = !isAdmin;
-    $("dTitleH").focus?.();
-  } catch (e) { $("dTitleH").textContent = T[lang].errors.default; }
+    $("dAdmin").hidden = !(isAdmin && !owner);
+  } catch (e) { $("dTitleH").textContent = errText(e); }
 }
-$("libBack").onclick = () => { $("libDetail").hidden = true; $("libList").hidden = false; };
+$("libBack").onclick = closeDetail;
+document.querySelectorAll(".dcopy").forEach(b => b.onclick = () => copyText($(b.dataset.copy).textContent, b));
 $("dAdminDel").onclick = async () => {
   const b = $("dAdminDel");
   if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = t("delConfirm"); setTimeout(() => { delete b.dataset.armed; b.textContent = t("adminDelete"); }, 3000); return; }
@@ -1641,7 +1663,7 @@ $("dAdminDel").onclick = async () => {
     const r = await fetch(`/api/admin/delete/${detailId}`, { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey }, body: "{}" });
     if (!r.ok) throw new Error();
     delete b.dataset.armed; b.textContent = t("adminDelete");
-    $("libDetail").hidden = true; $("libList").hidden = false; loadLibrary(true);
+    closeDetail(); loadLibrary(true);
   } catch { b.textContent = T[lang].errors.default; }
 };
 
@@ -1665,16 +1687,18 @@ async function loadMine() {
     note("mineMsg", "");
   } catch (e) { note("mineMsg", errText(e), true); }
 }
+function chev() { const w = document.createElement("span"); w.innerHTML = '<svg class="icon" aria-hidden="true" style="color:var(--ink-2);width:18px;height:18px;align-self:center"><use href="#i-right"/></svg>'; return w.firstChild; }
 function mineRow(it) {
   const li = el("li");
   const top = el("div", "item"); top.style.borderTop = "0";
-  top.appendChild(thumbEl(it.id));
-  const m = el("div", "meta"); m.appendChild(el("b", null, it.title));
-  const row = el("div", "row"); row.appendChild(chip(it.status));
+  const open = el("button", "open"); open.type = "button"; open.onclick = () => openDetail(it.id, "mine");
+  open.appendChild(thumbEl(it.id));
+  const m = el("span", "meta"); m.appendChild(el("b", null, it.title));
+  const row = el("span", "row"); row.appendChild(chip(it.status));
   row.appendChild(el("span", "by", (it.anonymous ? t("anonBy") + " · " : "") + fmtDate(it.decided || it.created)));
   m.appendChild(row);
-  if (it.status === "rejected" && it.reason) m.appendChild(el("div", "why", it.reason));
-  top.appendChild(m); li.appendChild(top);
+  if (it.status === "rejected" && it.reason) m.appendChild(el("span", "why", it.reason));
+  open.appendChild(m); open.appendChild(chev()); top.appendChild(open); li.appendChild(top);
 
   const acts = el("div", "actions");
   const btn = (label, cls, fn) => { const b = el("button", "mini " + (cls || ""), label); b.type = "button"; b.onclick = fn; acts.appendChild(b); return b; };
