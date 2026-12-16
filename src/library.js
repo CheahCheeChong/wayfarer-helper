@@ -167,12 +167,62 @@ export async function handleLibrary(request, env, url, json, originOk) {
     return json({ ok: true, name, codeEnd: code.slice(-4), recovery });
   }
 
+  // Change trainer name and/or trainer code (new code = new recovery code)
+  if (path === "/api/trainer/update") {
+    const t = await db.prepare("SELECT code, name FROM trainers WHERE key_hash = ?").bind(keyHash).first();
+    if (!t) return json({ error: "not_registered" }, 404);
+    const name = body.name == null || body.name === "" ? t.name : clip(body.name, LIMITS.name);
+    const code = body.code == null || cleanCode(body.code) === "" ? t.code : cleanCode(body.code);
+    if (!/^[A-Za-z0-9_]{2,15}$/.test(name)) return json({ error: "bad_name" }, 400);
+    if (!/^\d{12}$/.test(code)) return json({ error: "bad_code" }, 400);
+    if (name.toLowerCase() !== t.name.toLowerCase()) {
+      const byName = await db.prepare("SELECT 1 FROM trainers WHERE name = ? COLLATE NOCASE AND code != ?").bind(name, t.code).first();
+      if (byName) return json({ error: "name_taken" }, 409);
+    }
+    let recovery = null;
+    if (code !== t.code) {
+      const byCode = await db.prepare("SELECT 1 FROM trainers WHERE code = ?").bind(code).first();
+      if (byCode) return json({ error: "code_taken" }, 409);
+      recovery = randomToken(10);
+      await db.batch([
+        db.prepare("UPDATE trainers SET code = ?, name = ?, recovery_hash = ? WHERE code = ?").bind(code, name, await sha256("r:" + code + ":" + recovery), t.code),
+        db.prepare("UPDATE nominations SET trainer_code = ? WHERE trainer_code = ?").bind(code, t.code),
+      ]);
+    } else {
+      try { await db.prepare("UPDATE trainers SET name = ? WHERE code = ?").bind(name, t.code).run(); }
+      catch { return json({ error: "name_taken" }, 409); }
+    }
+    return json({ ok: true, name, codeEnd: code.slice(-4), recovery });
+  }
+
+  // Make a new recovery code (the old one stops working)
+  if (path === "/api/trainer/recovery") {
+    const t = await db.prepare("SELECT code FROM trainers WHERE key_hash = ?").bind(keyHash).first();
+    if (!t) return json({ error: "not_registered" }, 404);
+    const recovery = randomToken(10);
+    await db.prepare("UPDATE trainers SET recovery_hash = ? WHERE code = ?").bind(await sha256("r:" + t.code + ":" + recovery), t.code).run();
+    return json({ ok: true, recovery });
+  }
+
+  // Remove the trainer name: shared nominations stay, shown as anonymous
+  if (path === "/api/trainer/remove") {
+    const t = await db.prepare("SELECT code FROM trainers WHERE key_hash = ?").bind(keyHash).first();
+    if (!t) return json({ ok: true });
+    await db.batch([
+      db.prepare("UPDATE nominations SET trainer_code = NULL WHERE trainer_code = ?").bind(t.code),
+      db.prepare("DELETE FROM trainers WHERE code = ?").bind(t.code),
+    ]);
+    return json({ ok: true });
+  }
+
   // Move a trainer profile to this phone with the recovery code
   if (path === "/api/trainer/recover") {
     const code = cleanCode(body.code);
     const recovery = String(body.recovery || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     const t = await db.prepare("SELECT key_hash, recovery_hash, name FROM trainers WHERE code = ?").bind(code).first();
     if (!t || t.recovery_hash !== (await sha256("r:" + code + ":" + recovery))) return json({ error: "recovery_failed" }, 403);
+    const mine = await db.prepare("SELECT code FROM trainers WHERE key_hash = ?").bind(keyHash).first();
+    if (mine && mine.code !== code) return json({ error: "already_registered" }, 409);
     await db.batch([
       db.prepare("UPDATE nominations SET owner_hash = ? WHERE owner_hash = ?").bind(keyHash, t.key_hash),
       db.prepare("UPDATE trainers SET key_hash = ? WHERE code = ?").bind(keyHash, code),

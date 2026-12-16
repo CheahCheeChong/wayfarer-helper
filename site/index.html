@@ -138,6 +138,17 @@
   .setup .field { padding: 8px 0 0; }
   .setup .field + .field { border-top: 0; }
   .inline-link { display: inline; min-height: 0; padding: 0; }
+  .manage { margin-top: 10px; border-top: 1px solid #E3E9F1; }
+  .manage summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 46px; font-weight: 600; }
+  .manage summary::-webkit-details-marker { display: none; }
+  .manage[open] summary .icon { transform: rotate(180deg); }
+  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .mini { min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-weight: 600; font-size: .875rem; cursor: pointer; padding: 4px 8px; }
+  .mini.ok { border-color: var(--ok); color: var(--ok); }
+  .mini.bad { border-color: var(--bad); color: var(--bad); }
+  .mpanel { margin-top: 12px; padding-top: 4px; }
+  .mpanel .field { padding: 8px 0 0; }
+  .mpanel .mgrid { margin-top: 12px; }
 
   /* Thumb-reach action bar */
   .dock { position: sticky; bottom: 0; margin: 0 -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(#E8EFF600, var(--ground) 30%); z-index: 5; }
@@ -467,7 +478,31 @@
   <section id="mineTab" hidden aria-label="Mine">
     <div class="sheet panel" id="trainerPanel">
       <h2 data-t="trainerHead"></h2>
-      <div id="tKnown" hidden><p class="note" style="margin:0"><span data-t="youAre"></span> <b id="tName" style="color:var(--ink)"></b> · <span data-t="codeEnding"></span> <span id="tEnd"></span></p></div>
+      <div id="tKnown" hidden>
+        <p class="note" style="margin:0"><span data-t="youAre"></span> <b id="tName" style="color:var(--ink)"></b> · <span data-t="codeEnding"></span> <span id="tEnd"></span></p>
+        <details class="manage" id="tManage">
+          <summary><span data-t="manage"></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div class="mgrid">
+            <button type="button" class="mini" id="mEdit" data-t="mEdit"></button>
+            <button type="button" class="mini" id="mRecovery" data-t="mRecovery"></button>
+            <button type="button" class="mini" id="mSwitch" data-t="mSwitch"></button>
+            <button type="button" class="mini bad" id="mRemove" data-t="mRemove"></button>
+          </div>
+          <div id="mEditForm" class="mpanel" hidden>
+            <div class="field"><label for="mName" data-t="tNameExact"></label><input type="text" id="mName" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+            <div class="field"><label for="mCode"><span data-t="newCode"></span> <span class="hint" data-t="newCodeHint"></span></label><input type="text" id="mCode" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012" autocomplete="off"></div>
+            <div class="mgrid"><button type="button" class="mini" data-close="mEditForm" data-t="cancel"></button><button type="button" class="mini ok" id="mEditSave" data-t="saveChanges"></button></div>
+          </div>
+          <div id="mSwitchPanel" class="mpanel" hidden>
+            <p class="note" data-t="switchNote"></p>
+            <div class="mgrid"><button type="button" class="mini" data-close="mSwitchPanel" data-t="cancel"></button><button type="button" class="mini bad" id="mSwitchGo" data-t="signOut"></button></div>
+          </div>
+          <div id="mRemovePanel" class="mpanel" hidden>
+            <p class="note" data-t="removeNote"></p>
+            <div class="mgrid"><button type="button" class="mini" data-close="mRemovePanel" data-t="cancel"></button><button type="button" class="mini bad" id="mRemoveGo" data-t="mRemove"></button></div>
+          </div>
+        </details>
+      </div>
       <div id="tRecovery" hidden>
         <p style="margin:10px 0 0;font-weight:600" data-t="recoveryHead"></p>
         <div class="recovery" id="tRecoveryCode"></div>
@@ -645,7 +680,22 @@ const T = {
     pasteFail: "Long-press the box and tap Paste.",
     savedAnon: "Saved to Mine. Add your trainer name there so people know it's yours.",
     setUpMine: "Set up my trainer name",
+    manage: "Manage trainer name",
+    mEdit: "Edit name or code",
+    mRecovery: "New recovery code",
+    mSwitch: "Switch trainer",
+    mRemove: "Remove trainer name",
+    newCode: "New trainer code",
+    newCodeHint: "(leave empty to keep it)",
+    saveChanges: "Save changes",
+    updated: "Updated",
+    switchNote: "This signs out on this phone. To come back, use “Moving to a new phone?” with your trainer code and recovery code. Your nominations stay with your trainer name. Make sure you have your recovery code first.",
+    signOut: "Sign out on this phone",
+    removeNote: "Your trainer name is deleted. Nominations you shared stay in the Library but show as Anonymous. You can still manage them from this phone.",
+    newRecoveryNote: "Your old recovery code no longer works.",
+    removed: "Trainer name removed. You're anonymous now.",
     errors: {
+      not_registered: "This phone has no trainer name.",
       name_taken: "That trainer name is taken.",
       code_taken: "That trainer code is already registered. If it's yours, use your recovery code.",
       bad_name: "Use 2–15 letters or numbers, no spaces.",
@@ -775,7 +825,22 @@ const T = {
     pasteFail: "Tekan lama pada kotak dan ketik Tampal.",
     savedAnon: "Disimpan ke Milik saya. Tambah nama jurulatih di sana supaya orang tahu ia milik anda.",
     setUpMine: "Sediakan nama jurulatih",
+    manage: "Urus nama jurulatih",
+    mEdit: "Ubah nama atau kod",
+    mRecovery: "Kod pemulihan baharu",
+    mSwitch: "Tukar jurulatih",
+    mRemove: "Buang nama jurulatih",
+    newCode: "Kod jurulatih baharu",
+    newCodeHint: "(biarkan kosong untuk kekal)",
+    saveChanges: "Simpan perubahan",
+    updated: "Dikemas kini",
+    switchNote: "Ini akan log keluar pada telefon ini. Untuk kembali, guna “Tukar telefon baharu?” dengan kod jurulatih dan kod pemulihan. Pencalonan anda kekal dengan nama jurulatih anda. Pastikan anda ada kod pemulihan dahulu.",
+    signOut: "Log keluar pada telefon ini",
+    removeNote: "Nama jurulatih anda akan dipadam. Pencalonan yang dikongsi kekal dalam Pustaka tetapi dipaparkan sebagai Tanpa nama. Anda masih boleh mengurusnya dari telefon ini.",
+    newRecoveryNote: "Kod pemulihan lama tidak lagi berfungsi.",
+    removed: "Nama jurulatih dibuang. Anda kini tanpa nama.",
     errors: {
+      not_registered: "Telefon ini tiada nama jurulatih.",
       name_taken: "Nama jurulatih itu sudah digunakan.",
       code_taken: "Kod jurulatih itu sudah didaftarkan. Jika ia milik anda, guna kod pemulihan.",
       bad_name: "Guna 2–15 huruf atau nombor, tanpa ruang.",
@@ -905,7 +970,22 @@ const T = {
     pasteFail: "长按输入框并点“粘贴”。",
     savedAnon: "已保存到“我的”。在那里添加训练师名称，让大家知道是你的。",
     setUpMine: "设置我的训练师名称",
+    manage: "管理训练师名称",
+    mEdit: "修改名称或代码",
+    mRecovery: "生成新恢复码",
+    mSwitch: "切换训练师",
+    mRemove: "删除训练师名称",
+    newCode: "新的训练师代码",
+    newCodeHint: "（留空则保持不变）",
+    saveChanges: "保存更改",
+    updated: "已更新",
+    switchNote: "这会在这部手机上退出。要回来，请用“换了新手机？”输入训练师代码和恢复码。你的提名会保留在你的训练师名称下。请先确认你有恢复码。",
+    signOut: "在这部手机上退出",
+    removeNote: "你的训练师名称将被删除。已分享的提名仍会留在资料库，但显示为匿名。你仍可在这部手机上管理它们。",
+    newRecoveryNote: "旧的恢复码已失效。",
+    removed: "训练师名称已删除，你现在是匿名。",
     errors: {
+      not_registered: "这部手机没有训练师名称。",
       name_taken: "该训练师名称已被使用。",
       code_taken: "该训练师代码已注册。如果是你的，请使用恢复码。",
       bad_name: "请使用 2–15 个字母或数字，不含空格。",
@@ -935,7 +1015,7 @@ function render() {
   document.querySelectorAll("[data-t]").forEach(el => { const v = t(el.dataset.t); if (typeof v === "string") el.textContent = v; });
   document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = t(el.dataset.ph));
   document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-  document.querySelectorAll(".seg").forEach(seg => {
+  document.querySelectorAll(".seg[data-q]").forEach(seg => {
     const q = seg.dataset.q, cur = (seg.querySelector("input:checked") || {}).value;
     seg.innerHTML = ["yes", "no", "unsure"].map(v =>
       `<input type="radio" id="${q}-${v}" name="${q}" value="${v}" ${cur === v ? "checked" : ""}><label for="${q}-${v}">${t(v)}</label>`).join("");
@@ -1458,6 +1538,45 @@ $("tCodeIn").addEventListener("blur", e => {
   const d = e.target.value.replace(/\D/g, "");
   if (d.length === 12) e.target.value = d.replace(/(\d{4})(?=\d)/g, "$1 ");
 });
+
+
+// ---- Manage trainer ----
+const mPanels = ["mEditForm", "mSwitchPanel", "mRemovePanel"];
+function showPanel(id) { mPanels.forEach(p => $(p).hidden = p !== id); }
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => { $(b.dataset.close).hidden = true; });
+function showRecovery(code) { $("tRecoveryCode").textContent = code; $("tRecovery").hidden = false; $("tRecovery").scrollIntoView({ behavior: "smooth", block: "center" }); }
+$("mEdit").onclick = () => { showPanel("mEditForm"); $("mName").value = me ? me.name : ""; $("mCode").value = ""; $("mName").focus(); };
+$("mEditSave").onclick = async () => {
+  note("tMsg", "");
+  try {
+    const r = await api("/api/trainer/update", { name: $("mName").value.trim(), code: $("mCode").value });
+    me = { name: r.name, codeEnd: r.codeEnd };
+    $("mEditForm").hidden = true;
+    await loadMe(); loadMine();
+    if (r.recovery) { showRecovery(r.recovery); note("tMsg", t("newRecoveryNote")); } else note("tMsg", t("updated"));
+  } catch (e) { note("tMsg", errText(e), true); }
+};
+$("mRecovery").onclick = async () => {
+  showPanel(null); note("tMsg", "");
+  try { const r = await api("/api/trainer/recovery", {}); showRecovery(r.recovery); note("tMsg", t("newRecoveryNote")); }
+  catch (e) { note("tMsg", errText(e), true); }
+};
+$("mSwitch").onclick = () => showPanel("mSwitchPanel");
+$("mSwitchGo").onclick = async () => {
+  try { localStorage.setItem("wfKey", randomKey()); localStorage.removeItem("wfSkipSetup"); } catch { memKey = randomKey(); }
+  me = null; $("tRecovery").hidden = true; $("tManage").open = false; showPanel(null);
+  await loadMe(); loadMine();
+  $("tRecoverForm").hidden = false; $("tRcCode").focus();
+};
+$("mRemove").onclick = () => showPanel("mRemovePanel");
+$("mRemoveGo").onclick = async () => {
+  try {
+    await api("/api/trainer/remove", {});
+    me = null; $("tRecovery").hidden = true; $("tManage").open = false; showPanel(null);
+    try { localStorage.setItem("wfSkipSetup", "1"); } catch {}
+    await loadMe(); loadMine(); note("tMsg", t("removed"));
+  } catch (e) { note("tMsg", errText(e), true); }
+};
 
 // ---- Start ----
 checkAdmin();
