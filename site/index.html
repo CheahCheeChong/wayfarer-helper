@@ -948,7 +948,7 @@
 </section>
 
 <script>
-const APP_VERSION = "2026-12-16.9";
+const APP_VERSION = "2026-12-16.10";
 // API location. Leave empty when the Worker serves this page (the default setup).
 const WORKER_URL = "";
 
@@ -1899,16 +1899,20 @@ $("saveBtn").onclick = async () => {
 };
 
 // ---- Library ----
-let libPage = 0, libFilter = "", libTimer = null, mineOn = false, mineCache = [];
+let libPage = 0, libFilter = "", libTimer = null, mineOn = false, mineCache = [], libSeq = 0;
 async function loadLibrary(reset) {
-  if (reset) { libPage = 0; $("libItems").innerHTML = ""; }
+  // Only the newest request may draw: two loads started together (e.g. tab + language on refresh) used to both append.
+  const seq = ++libSeq;
+  if (reset) libPage = 0;
   note("libMsg", t("loading"));
   try {
     const q = encodeURIComponent($("libQ").value.trim());
     const r = await fetch(`/api/library?q=${q}&status=${libFilter}&page=${libPage}`);
     const data = await r.json().catch(() => ({}));
+    if (seq !== libSeq) return;
     if (!r.ok) { const e = new Error(data.error || "default"); e.code = data.error; throw e; }
     const ul = $("libItems");
+    if (reset) ul.innerHTML = "";
     data.items.forEach(it => {
       const li = el("li", "item");
       const open = el("button", "open"); open.type = "button";
@@ -1926,7 +1930,7 @@ async function loadLibrary(reset) {
     $("libEmpty").hidden = !!ul.children.length;
     $("libMore").hidden = !data.more;
     note("libMsg", "");
-  } catch (e) { note("libMsg", errText(e), true); }
+  } catch (e) { if (seq === libSeq) note("libMsg", errText(e), true); }
 }
 $("libQ").oninput = () => { clearTimeout(libTimer); if (mineOn) renderMine(); else libTimer = setTimeout(() => loadLibrary(true), 350); };
 $("libQ").onkeydown = e => { if (e.key === "Enter") { clearTimeout(libTimer); if (mineOn) renderMine(); else loadLibrary(true); e.target.blur(); } };
@@ -2353,8 +2357,10 @@ let welcomeMode = false;
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 function choseAnon() { return store.get("wfAnon") === "1"; }
 function setOnboarded() { store.set("wfOnboarded", "1"); }
-function laterThisVisit() { try { sessionStorage.setItem("wfLater", "1"); } catch {} }
-function saidLater() { try { return sessionStorage.getItem("wfLater") === "1"; } catch { return false; } }
+let laterNow = false;   // "Later" only lasts until the page is reloaded
+function laterThisVisit() { laterNow = true; }
+function saidLater() { return laterNow; }
+try { sessionStorage.removeItem("wfLater"); } catch {}
 function finishWelcome() { welcomeMode = false; closeSettings(); }
 $("welcomeDone").onclick = finishWelcome;
 let hintTimer = null;
@@ -2373,10 +2379,10 @@ $("stayAnonBtn").onclick = () => {
 // ---- Start ----
 $("appVersion").textContent = "Version " + APP_VERSION;
 loadMe().then(() => {
-  if (!me && !choseAnon() && !saidLater() && !location.hash) openSettings("setup", { welcome: true });
+  if (me) return;
+  if (!choseAnon() && !saidLater()) openSettings("setup", { welcome: true });
 });
 checkAdmin().then(() => { $("fabDot").hidden = !isAdmin; });
-loadMe();
 {
   const h = location.hash.replace("#", "");
   if (h === "mine") { mineOn = true; showTab("library", false); }
