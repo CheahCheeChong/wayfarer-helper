@@ -948,7 +948,7 @@
 </section>
 
 <script>
-const APP_VERSION = "2026-12-16.7";
+const APP_VERSION = "2026-12-16.8";
 // API location. Leave empty when the Worker serves this page (the default setup).
 const WORKER_URL = "";
 
@@ -2219,9 +2219,13 @@ $("mRemoveGo").onclick = async () => {
   note("remMsg", "");
   try {
     await api("/api/trainer/remove", {});
-    me = null; $("tRecovery").hidden = true; store.set("wfAnon", "1");
-    await loadMe(); go(null);
+    me = null; $("tRecovery").hidden = true;
+    // Removing a name is not "stay anonymous": the welcome comes back on the next visit.
+    store.set("wfAnon", "0");
+    await loadMe();
     if (mineOn) loadMine();
+    closeSettings();
+    setTimeout(showAnonHint, 350);
   } catch (e) { note("remMsg", errText(e), true); }
 };
 $("adminSave").onclick = async () => {
