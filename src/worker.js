@@ -1,3 +1,5 @@
+import { handleLibrary } from "./library.js";
+
 // Wayfarer Nomination Helper — Cloudflare Worker (free plan)
 // Receives a photo + the nominator's answers, asks Gemini to check it against
 // Wayfarer criteria, and returns a checklist + a draft nomination.
@@ -61,8 +63,8 @@ export default {
     const originOk = anyOrigin || allowed.includes(origin) || origin === url.origin;
     const cors = {
       "Access-Control-Allow-Origin": anyOrigin ? "*" : originOk ? origin : allowed[0] || url.origin,
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key",
       "Vary": "Origin",
     };
     const json = (data, status = 200) =>
@@ -70,6 +72,13 @@ export default {
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (request.method === "GET" && url.pathname === "/health") return json({ ok: true });
+    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/img/")) {
+      try {
+        return await handleLibrary(request, env, url, json, originOk);
+      } catch (e) {
+        return json({ error: "library_error" }, 500);
+      }
+    }
     if (url.pathname !== "/analyze") {
       // Everything else is the website (site/ folder)
       if (env.ASSETS) return env.ASSETS.fetch(request);

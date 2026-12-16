@@ -7,8 +7,12 @@ A free web tool for our local Pokémon GO community. Upload a photo of a possibl
 - An honest draft **title, description and supporting info** (never invented facts)
 - A **Copy prompt** fallback for your own Gemini / ChatGPT / Claude app
 - English, Bahasa Malaysia and 中文
+- **Library (version 2):** save your checked nominations, mark them Accepted or Rejected once Niantic decides, and learn from everyone's results. Search by title, rejection reason or trainer name.
+- **No login:** post anonymously or under your trainer name (made unique by your trainer code, which is never shown)
 
 > **Community rule:** this tool only helps write better nominations. Review every nomination honestly and never coordinate votes. Review circles get Wayfarer *and* game accounts banned.
+>
+> That's why the Library only shows nominations **after** Niantic has decided. Saved nominations stay private while they're in voting, so the Library can't be used to find and approve each other's nominations.
 
 Runs for **RM0** on Cloudflare Workers (free plan) + the Google Gemini API free tier.
 
@@ -17,7 +21,8 @@ Runs for **RM0** on Cloudflare Workers (free plan) + the Google Gemini API free 
 ```
 site/index.html   the website
 src/worker.js     the API: checks the photo with Gemini, keeps the key secret
-wrangler.toml     settings (model, daily limit, KV)
+src/library.js    the Library: trainers, saved nominations, search, photos (Cloudflare D1)
+wrangler.toml     settings (model, daily limit) and storage (KV, D1)
 ```
 
 ---
@@ -35,21 +40,37 @@ wrangler.toml     settings (model, daily limit, KV)
 3. Connect your GitHub account, allow access to `wayfarer-helper`, and select it.
 4. Leave the build settings as they are (deploy command `npx wrangler deploy`) and tap **Deploy**.
 
-### 3. Add the API key
-1. Open the new `wayfarer-helper` Worker → **Settings → Variables and Secrets → Add**.
-2. Choose type **Secret**, name `GEMINI_API_KEY`, paste the key, and **Deploy**.
-   Use type **Secret**, not **Text**. `keep_vars = true` in `wrangler.toml` keeps it from being removed on each deploy.
+### 3. Add the secrets
+Open the `wayfarer-helper` Worker → **Settings → Variables and Secrets → Add**, and add two values of type **Secret** (not Text):
 
-### 4. Turn on the daily limit (recommended)
-1. In Cloudflare go to **Storage & Databases → KV → Create**, name it `wayfarer-rate-limit`, and copy its **ID**.
-2. On GitHub open `wrangler.toml` → ✏️ edit. Paste the ID and remove the `#` from the three `kv_namespaces` lines. Commit.
-3. Cloudflare redeploys by itself.
+| Name | Value |
+|---|---|
+| `GEMINI_API_KEY` | your key from step 1 |
+| `ADMIN_KEY` | a long password you make up (12+ characters). It lets you delete any Library post. |
+
+`keep_vars = true` in `wrangler.toml` keeps them from being removed on each deploy.
+
+### 4. Storage (automatic)
+The daily-limit store (KV) and the Library database (D1, named `wayfarer-helper-library`) are **created automatically** on the first deploy after this version. The database tables are created on first use. You'll see them under **Storage & Databases** in Cloudflare.
+
+If a deploy fails with a permissions error about KV or D1, create them by hand: a KV namespace and a D1 database named `wayfarer-helper-library`. Then add `id = "..."` under `[[kv_namespaces]]` and `database_id = "..."` under `[[d1_databases]]` in `wrangler.toml`.
 
 ### 5. Test, then share
 1. Open `https://wayfarer-helper.<your-subdomain>.workers.dev/`. The Worker is named `wayfarer-helper`, so there's no `-api` in the address.
 2. `/health` should show `{"ok":true}`.
 3. Try one real photo. This is the first real test of the Gemini key. "Something went wrong" usually means the `GEMINI_API_KEY` secret is missing or misspelled.
-4. Share the link with the group.
+4. Save the result to **Mine**, mark it Accepted, and check that it shows in **Library**. Delete it afterwards.
+5. Unlock admin: **Mine → Admin**, enter your `ADMIN_KEY`. Library posts then show **Delete for everyone**.
+6. Share the link with the group. `…/#library` opens straight to the Library.
+
+---
+
+## How the Library works
+- **Save:** after a check, tap **Save to Mine**. It's private: only that phone can see it.
+- **Decide:** when Niantic decides, open **Mine** and tap **Accepted** or **Rejected** (optionally paste Niantic's reason). Only then does it appear in the **Library**. **Undo** makes it private again.
+- **Identity, no login:** each phone keeps a random key; the server stores only a scrambled (hashed) copy. Registering a trainer name needs the 12-digit trainer code, which keeps names and codes unique and is never shown publicly. A one-time **recovery code** moves the trainer name to a new phone.
+- **Deleting:** owners can delete their own posts in **Mine**. The admin can delete any post from the Library.
+- **Limits:** 20 saves per phone per day. Photos are stored at about 1024px, plus a small thumbnail.
 
 ---
 

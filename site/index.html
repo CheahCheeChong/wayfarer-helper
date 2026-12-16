@@ -163,6 +163,65 @@
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   footer { max-width: 560px; margin: 0 auto; padding: 18px 16px 28px; font-size: .75rem; color: var(--ink-2); text-align: center; }
 
+  /* Tabs */
+  .tabs { max-width: 560px; margin: 10px auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .tabs button { background: transparent; border: 0; color: #C9D3E4; min-height: 44px; font-weight: 600; font-size: .9375rem; border-bottom: 3px solid transparent; cursor: pointer; }
+  .tabs button[aria-current="page"] { color: #fff; border-bottom-color: var(--red); }
+  header { padding-bottom: 0; }
+  .bar { padding-bottom: 2px; }
+
+  /* Chips */
+  .chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 3px 10px; font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+  .chip.accepted { background: var(--ok-bg); color: var(--ok); }
+  .chip.rejected { background: var(--bad-bg); color: var(--bad); }
+  .chip.pending { background: #E3E9F1; color: var(--ink-2); }
+
+  /* Save card */
+  .save { margin-top: 18px; padding: 14px; }
+  .save h2 { font: 600 1.0625rem/1.3 var(--ui); margin: 0 0 4px; }
+  .save p { font-size: .875rem; color: var(--ink-2); margin: 0 0 12px; }
+  .save .seg { margin-bottom: 12px; }
+  .save .seg label { min-height: 44px; }
+
+  /* Lists */
+  .search { display: flex; gap: 8px; margin: 0 0 10px; }
+  .search input { flex: 1; }
+  .filters { display: flex; gap: 6px; margin: 0 0 14px; flex-wrap: wrap; }
+  .filters button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; min-height: 40px; padding: 0 14px; font-weight: 500; cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .items { list-style: none; margin: 0; padding: 0; }
+  .item { display: flex; gap: 12px; padding: 12px; align-items: flex-start; }
+  .item + .item { border-top: 1px solid #E3E9F1; }
+  .item button.open { all: unset; display: flex; gap: 12px; flex: 1; cursor: pointer; min-width: 0; }
+  .item button.open:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  .thumb { width: 64px; height: 80px; flex: none; background: #fff; padding: 4px; border: 1px dashed var(--line); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .meta { min-width: 0; flex: 1; }
+  .meta b { display: block; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .meta .by { font-size: .8125rem; color: var(--ink-2); margin-top: 2px; }
+  .meta .why { font-size: .875rem; color: var(--ink); margin-top: 6px; }
+  .meta .row { display: flex; gap: 6px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 12px 12px 88px; }
+  .actions .mini { min-height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-weight: 600; font-size: .875rem; cursor: pointer; }
+  .actions .mini.ok { border-color: var(--ok); color: var(--ok); }
+  .actions .mini.bad { border-color: var(--bad); color: var(--bad); }
+  .actions .mini.arm { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .actions .wide { grid-column: 1 / -1; }
+  .empty { text-align: center; color: var(--ink-2); padding: 28px 18px; font-size: .9375rem; }
+  .note { font-size: .875rem; color: var(--ink-2); margin: 0 0 14px; }
+  .panel { padding: 14px; margin-bottom: 18px; }
+  .panel h2 { font: 600 1.0625rem/1.3 var(--ui); margin: 0 0 6px; }
+  .panel .field { padding: 10px 0 0; }
+  .panel .field + .field { border-top: 0; }
+  .recovery { font: 600 1.5rem/1.2 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .12em; text-align: center; padding: 14px; border: 2px dashed var(--ink); border-radius: 10px; margin: 10px 0; background: #F5F8FB; }
+  .linkbtn { background: none; border: 0; color: var(--ink); text-decoration: underline; padding: 10px 0; min-height: 44px; cursor: pointer; font-weight: 500; }
+  .detail-photo { width: min(80vw, 320px); margin: 4px auto 16px; }
+  .detail h2 { font: 600 1.375rem/1.25 var(--ui); margin: 0 0 6px; overflow-wrap: anywhere; }
+  .detail .sec { margin-top: 16px; }
+  .detail .sec h3 { font: 600 .8125rem/1.2 var(--ui); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: 0 0 6px; }
+  .detail .sec p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .admin { margin-top: 26px; }
+
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { .postmark.strike, .postmark.pending svg, .spinner { animation: none; } }
 </style>
@@ -176,6 +235,7 @@
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
@@ -190,10 +250,16 @@
       <button type="button" data-lang="zh">中文</button>
     </div>
   </div>
+  <nav class="tabs" aria-label="Sections">
+    <button type="button" data-tab="check" data-t="tabCheck"></button>
+    <button type="button" data-tab="library" data-t="tabLibrary"></button>
+    <button type="button" data-tab="mine" data-t="tabMine"></button>
+  </nav>
 </header>
 
 <main>
   <p class="rule"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span data-t="rule"></span></p>
+  <div id="checkTab">
 
   <!-- FORM VIEW -->
   <section id="formView">
@@ -292,6 +358,20 @@
       </div>
     </div>
 
+    <div class="sheet save" id="saveCard">
+      <h2 data-t="saveHead"></h2>
+      <p data-t="saveNote"></p>
+      <div id="postAsWrap" hidden>
+        <span class="q" id="l-postas" data-t="postAs" style="display:block;font-weight:600;font-size:.875rem;margin:0 0 6px"></span>
+        <div class="seg" style="grid-template-columns:1fr 1fr" role="radiogroup" aria-labelledby="l-postas">
+          <input type="radio" id="pa-me" name="postas" value="me" checked><label for="pa-me" id="pa-me-l"></label>
+          <input type="radio" id="pa-anon" name="postas" value="anon"><label for="pa-anon" data-t="anonymous"></label>
+        </div>
+      </div>
+      <button type="button" class="btn btn-quiet" id="saveBtn"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span data-t="saveBtn"></span></button>
+      <p class="status" id="saveMsg" role="status" aria-live="polite" style="margin-top:8px"></p>
+    </div>
+
     <p class="remaining" id="remaining"></p>
     <div class="dock">
       <div class="row2">
@@ -299,6 +379,80 @@
         <button type="button" class="btn btn-primary" id="again" style="min-height:48px;font-size:1rem"><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg><span data-t="checkAnother"></span></button>
       </div>
     </div>
+  </section>
+  </div>
+
+  <!-- LIBRARY -->
+  <section id="libraryTab" hidden aria-label="Library">
+    <div id="libList">
+      <div class="search">
+        <label for="libQ" class="sr-only" data-t="libSearch"></label>
+        <input type="text" id="libQ" enterkeyhint="search" autocomplete="off" data-ph="libSearch">
+      </div>
+      <div class="filters" role="group" aria-label="Filter">
+        <button type="button" data-filter="" aria-pressed="true" data-t="all"></button>
+        <button type="button" data-filter="accepted" aria-pressed="false" data-t="accepted"></button>
+        <button type="button" data-filter="rejected" aria-pressed="false" data-t="rejected"></button>
+      </div>
+      <ul class="items sheet" id="libItems" hidden></ul>
+      <p class="empty" id="libEmpty" hidden data-t="libEmpty"></p>
+      <p class="status" id="libMsg" role="status" aria-live="polite"></p>
+      <div style="margin:10px 0 24px"><button type="button" class="btn btn-quiet" id="libMore" hidden data-t="loadMore"></button></div>
+    </div>
+    <div id="libDetail" class="detail" hidden>
+      <button type="button" class="linkbtn" id="libBack">← <span data-t="back"></span></button>
+      <div class="stamp-wrap detail-photo"><div class="stamp" aria-hidden="true" style="cursor:default;width:100%"><span class="stamp-inner" id="dPhoto"></span></div></div>
+      <h2 id="dTitleH"></h2>
+      <div class="row" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip" id="dStatus"></span><span class="note" style="margin:0" id="dBy"></span></div>
+      <div class="sec" id="dReasonSec"><h3 data-t="reasonLabel"></h3><p id="dReason"></p></div>
+      <div class="sec" id="dDescSec"><h3 data-t="fDesc"></h3><p id="dDescP"></p></div>
+      <div class="sec" id="dSuppSec"><h3 data-t="fSupp"></h3><p id="dSuppP"></p></div>
+      <div class="sec" id="dChecksSec"><h3 data-t="aiCheck"></h3><ul class="checks sheet" id="dChecks" style="margin-top:0"></ul></div>
+      <div class="admin" id="dAdmin" hidden><button type="button" class="btn btn-quiet" id="dAdminDel" style="color:var(--bad);border-color:var(--bad)" data-t="adminDelete"></button></div>
+      <div style="height:28px"></div>
+    </div>
+  </section>
+
+  <!-- MINE -->
+  <section id="mineTab" hidden aria-label="Mine">
+    <div class="sheet panel" id="trainerPanel">
+      <h2 data-t="trainerHead"></h2>
+      <div id="tKnown" hidden><p class="note" style="margin:0"><span data-t="youAre"></span> <b id="tName" style="color:var(--ink)"></b> · <span data-t="codeEnding"></span> <span id="tEnd"></span></p></div>
+      <div id="tRecovery" hidden>
+        <p style="margin:10px 0 0;font-weight:600" data-t="recoveryHead"></p>
+        <div class="recovery" id="tRecoveryCode"></div>
+        <p class="note" data-t="recoveryNote"></p>
+        <button type="button" class="copy" id="tRecoveryCopy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="copyCode"></span></button>
+      </div>
+      <div id="tForm" hidden>
+        <p class="note" data-t="anonNow"></p>
+        <div class="field"><label for="tNameIn" data-t="tName"></label><input type="text" id="tNameIn" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div class="field"><label for="tCodeIn"><span data-t="tCode"></span> <span class="hint" data-t="tCodeNote"></span></label><input type="text" id="tCodeIn" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012" autocomplete="off"></div>
+        <div style="margin-top:12px"><button type="button" class="btn btn-quiet" id="tRegister" data-t="register"></button></div>
+        <button type="button" class="linkbtn" id="tRecoverToggle" data-t="recoverLink"></button>
+        <div id="tRecoverForm" hidden>
+          <div class="field"><label for="tRcCode" data-t="tCode"></label><input type="text" id="tRcCode" inputmode="numeric" maxlength="14" autocomplete="off"></div>
+          <div class="field"><label for="tRcKey" data-t="recoveryCode"></label><input type="text" id="tRcKey" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+          <div style="margin-top:12px"><button type="button" class="btn btn-quiet" id="tRecover" data-t="recoverBtn"></button></div>
+        </div>
+      </div>
+      <p class="status" id="tMsg" role="status" aria-live="polite"></p>
+    </div>
+
+    <p class="note" data-t="mineNote"></p>
+    <ul class="items sheet" id="mineItems" hidden></ul>
+    <p class="empty" id="mineEmpty" hidden data-t="mineEmpty"></p>
+    <p class="status" id="mineMsg" role="status" aria-live="polite"></p>
+
+    <details class="more sheet admin" id="adminBox">
+      <summary><span data-t="adminHead"></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
+      <div class="body">
+        <label for="adminKeyIn" class="sr-only" data-t="adminKey"></label>
+        <div class="search"><input type="password" id="adminKeyIn" data-ph="adminKey" autocomplete="off"><button type="button" class="filters-btn btn btn-quiet" id="adminSave" style="width:auto;min-height:46px;padding:0 16px">OK</button></div>
+        <p class="status" id="adminMsg" role="status" aria-live="polite"></p>
+      </div>
+    </details>
+    <div style="height:28px"></div>
   </section>
 </main>
 <footer data-t="footer"></footer>
@@ -348,7 +502,66 @@ const T = {
     editAnswers: "Edit answers", checkAnother: "New photo",
     remaining: n => `${n} checks left for you today`,
     footer: "Free community tool. Not affiliated with Niantic.",
+    tabCheck: "Check",
+    tabLibrary: "Library",
+    tabMine: "Mine",
+    saveHead: "Keep this nomination",
+    saveNote: "Saved privately in Mine. Once Niantic decides, mark it Accepted or Rejected and it joins the Library for everyone to learn from.",
+    saveBtn: "Save to Mine",
+    saved: "Saved to Mine",
+    postAs: "Post as",
+    anonymous: "Anonymous",
+    libSearch: "Search titles, reasons, trainers",
+    all: "All",
+    accepted: "Accepted",
+    rejected: "Rejected",
+    pending: "Private",
+    libEmpty: "No decided nominations yet. Save yours after a check, then mark it once Niantic decides.",
+    loadMore: "Load more",
+    back: "Back",
+    reasonLabel: "Niantic's reason",
+    aiCheck: "AI check at the time",
+    mineNote: "Only you can see these until you mark them Accepted or Rejected.",
+    mineEmpty: "Nothing saved yet. Check a nomination, then tap Save to Mine.",
+    markAccepted: "Accepted",
+    markRejected: "Rejected",
+    undo: "Undo",
+    del: "Delete",
+    delConfirm: "Tap again to delete",
+    reasonPh: "Reason Niantic gave (optional)",
+    confirmReject: "Mark rejected",
+    cancel: "Cancel",
+    trainerHead: "Your trainer name",
+    anonNow: "You're posting anonymously. Add your trainer name to get credit in the Library.",
+    tName: "Trainer name",
+    tCode: "Trainer code",
+    tCodeNote: "(12 digits, never shown publicly)",
+    register: "Save trainer name",
+    youAre: "Posting as",
+    codeEnding: "code ending",
+    recoveryHead: "Your recovery code",
+    recoveryNote: "Save it somewhere safe. It's the only way to use your trainer name on a new phone, and it won't be shown again.",
+    copyCode: "Copy recovery code",
+    recoverLink: "Moving to a new phone?",
+    recoveryCode: "Recovery code",
+    recoverBtn: "Move my trainer name here",
+    adminHead: "Admin",
+    adminKey: "Admin key",
+    adminOn: "Admin mode on. Delete buttons appear on Library posts.",
+    adminBad: "That admin key didn't work.",
+    adminDelete: "Delete for everyone",
+    deleted: "Deleted",
+    anonBy: "Anonymous",
+    loading: "Loading…",
     errors: {
+      name_taken: "That trainer name is taken.",
+      code_taken: "That trainer code is already registered. If it's yours, use your recovery code.",
+      bad_name: "Use 2–15 letters or numbers, no spaces.",
+      bad_code: "Trainer code must be 12 digits.",
+      recovery_failed: "Trainer code and recovery code don't match.",
+      save_limit: "You've saved 20 today. Try tomorrow.",
+      library_not_configured: "The library isn't set up yet.",
+      already_registered: "This phone already has a trainer name.",
       daily_limit: "You've used today's checks. Try tomorrow, or use your own AI app.",
       ai_quota: "Today's free AI quota is used up. Try later, or use your own AI app.",
       ai_busy: "Google's AI is busy right now. Try again in a minute.",
@@ -396,7 +609,66 @@ const T = {
     editAnswers: "Ubah jawapan", checkAnother: "Foto baharu",
     remaining: n => `Baki ${n} semakan untuk anda hari ini`,
     footer: "Alat komuniti percuma. Tiada kaitan dengan Niantic.",
+    tabCheck: "Semak",
+    tabLibrary: "Pustaka",
+    tabMine: "Milik saya",
+    saveHead: "Simpan pencalonan ini",
+    saveNote: "Disimpan secara peribadi dalam Milik saya. Selepas Niantic membuat keputusan, tandakan Diterima atau Ditolak dan ia masuk Pustaka untuk dipelajari semua.",
+    saveBtn: "Simpan ke Milik saya",
+    saved: "Disimpan ke Milik saya",
+    postAs: "Siar sebagai",
+    anonymous: "Tanpa nama",
+    libSearch: "Cari tajuk, sebab, jurulatih",
+    all: "Semua",
+    accepted: "Diterima",
+    rejected: "Ditolak",
+    pending: "Peribadi",
+    libEmpty: "Belum ada pencalonan yang diputuskan. Simpan milik anda selepas semakan, kemudian tandakan apabila Niantic membuat keputusan.",
+    loadMore: "Muat lagi",
+    back: "Kembali",
+    reasonLabel: "Sebab Niantic",
+    aiCheck: "Semakan AI ketika itu",
+    mineNote: "Hanya anda boleh melihatnya sehingga anda menandakan Diterima atau Ditolak.",
+    mineEmpty: "Belum ada yang disimpan. Semak pencalonan, kemudian ketik Simpan ke Milik saya.",
+    markAccepted: "Diterima",
+    markRejected: "Ditolak",
+    undo: "Buat asal",
+    del: "Padam",
+    delConfirm: "Ketik lagi untuk padam",
+    reasonPh: "Sebab yang diberi Niantic (pilihan)",
+    confirmReject: "Tandakan ditolak",
+    cancel: "Batal",
+    trainerHead: "Nama jurulatih anda",
+    anonNow: "Anda menyiar tanpa nama. Tambah nama jurulatih untuk dikenali dalam Pustaka.",
+    tName: "Nama jurulatih",
+    tCode: "Kod jurulatih",
+    tCodeNote: "(12 digit, tidak dipaparkan kepada umum)",
+    register: "Simpan nama jurulatih",
+    youAre: "Menyiar sebagai",
+    codeEnding: "kod berakhir",
+    recoveryHead: "Kod pemulihan anda",
+    recoveryNote: "Simpan di tempat selamat. Ini satu-satunya cara guna nama jurulatih anda pada telefon baharu, dan ia tidak akan dipaparkan lagi.",
+    copyCode: "Salin kod pemulihan",
+    recoverLink: "Tukar telefon baharu?",
+    recoveryCode: "Kod pemulihan",
+    recoverBtn: "Pindahkan nama jurulatih ke sini",
+    adminHead: "Admin",
+    adminKey: "Kunci admin",
+    adminOn: "Mod admin aktif. Butang padam muncul pada siaran Pustaka.",
+    adminBad: "Kunci admin itu tidak berfungsi.",
+    adminDelete: "Padam untuk semua",
+    deleted: "Dipadam",
+    anonBy: "Tanpa nama",
+    loading: "Memuatkan…",
     errors: {
+      name_taken: "Nama jurulatih itu sudah digunakan.",
+      code_taken: "Kod jurulatih itu sudah didaftarkan. Jika ia milik anda, guna kod pemulihan.",
+      bad_name: "Guna 2–15 huruf atau nombor, tanpa ruang.",
+      bad_code: "Kod jurulatih mesti 12 digit.",
+      recovery_failed: "Kod jurulatih dan kod pemulihan tidak sepadan.",
+      save_limit: "Anda telah simpan 20 hari ini. Cuba esok.",
+      library_not_configured: "Pustaka belum disediakan.",
+      already_registered: "Telefon ini sudah ada nama jurulatih.",
       daily_limit: "Semakan hari ini sudah habis. Cuba esok, atau guna aplikasi AI anda sendiri.",
       ai_quota: "Kuota AI percuma hari ini sudah habis. Cuba nanti, atau guna aplikasi AI anda sendiri.",
       ai_busy: "AI Google sedang sibuk. Cuba lagi sebentar lagi.",
@@ -444,7 +716,66 @@ const T = {
     editAnswers: "修改答案", checkAnother: "换一张照片",
     remaining: n => `今天还可以检查 ${n} 次`,
     footer: "免费社区工具，与 Niantic 无关。",
+    tabCheck: "检查",
+    tabLibrary: "资料库",
+    tabMine: "我的",
+    saveHead: "保存这个提名",
+    saveNote: "私密保存在“我的”。Niantic 做出决定后，标记为已通过或被拒，它就会进入资料库供大家学习。",
+    saveBtn: "保存到“我的”",
+    saved: "已保存到“我的”",
+    postAs: "发布身份",
+    anonymous: "匿名",
+    libSearch: "搜索标题、原因、训练师",
+    all: "全部",
+    accepted: "已通过",
+    rejected: "被拒",
+    pending: "私密",
+    libEmpty: "还没有已决定的提名。检查后保存你的提名，等 Niantic 决定后再标记。",
+    loadMore: "加载更多",
+    back: "返回",
+    reasonLabel: "Niantic 的原因",
+    aiCheck: "当时的 AI 检查",
+    mineNote: "在你标记为已通过或被拒之前，只有你能看到。",
+    mineEmpty: "还没有保存。检查提名后点“保存到我的”。",
+    markAccepted: "已通过",
+    markRejected: "被拒",
+    undo: "撤销",
+    del: "删除",
+    delConfirm: "再点一次以删除",
+    reasonPh: "Niantic 给出的原因（可选）",
+    confirmReject: "标记为被拒",
+    cancel: "取消",
+    trainerHead: "你的训练师名称",
+    anonNow: "你目前匿名发布。添加训练师名称，在资料库中署名。",
+    tName: "训练师名称",
+    tCode: "训练师代码",
+    tCodeNote: "（12 位数字，不会公开显示）",
+    register: "保存训练师名称",
+    youAre: "发布身份",
+    codeEnding: "代码末四位",
+    recoveryHead: "你的恢复码",
+    recoveryNote: "请妥善保存。这是在新手机上使用你的训练师名称的唯一方式，之后不会再显示。",
+    copyCode: "复制恢复码",
+    recoverLink: "换了新手机？",
+    recoveryCode: "恢复码",
+    recoverBtn: "把我的训练师名称转到这里",
+    adminHead: "管理员",
+    adminKey: "管理员密钥",
+    adminOn: "管理员模式已开启，资料库帖子会显示删除按钮。",
+    adminBad: "该管理员密钥无效。",
+    adminDelete: "为所有人删除",
+    deleted: "已删除",
+    anonBy: "匿名",
+    loading: "加载中…",
     errors: {
+      name_taken: "该训练师名称已被使用。",
+      code_taken: "该训练师代码已注册。如果是你的，请使用恢复码。",
+      bad_name: "请使用 2–15 个字母或数字，不含空格。",
+      bad_code: "训练师代码必须是 12 位数字。",
+      recovery_failed: "训练师代码与恢复码不匹配。",
+      save_limit: "你今天已保存 20 个，明天再试。",
+      library_not_configured: "资料库尚未设置。",
+      already_registered: "这部手机已有训练师名称。",
       daily_limit: "今天的检查次数已用完。明天再试，或改用你自己的 AI 应用。",
       ai_quota: "今天的免费 AI 额度已用完。稍后再试，或改用你自己的 AI 应用。",
       ai_busy: "Google 的 AI 目前繁忙，请稍等一分钟后再试。",
@@ -472,6 +803,11 @@ function render() {
       `<input type="radio" id="${q}-${v}" name="${q}" value="${v}" ${cur === v ? "checked" : ""}><label for="${q}-${v}">${t(v)}</label>`).join("");
   });
   if (lastResult) paintVerdict(lastResult, false);
+  if (typeof currentTab !== "undefined") {
+    if (currentTab === "library" && !$("libList").hidden) loadLibrary(true);
+    if (currentTab === "mine") loadMine();
+    if (me && $("pa-me-l")) $("pa-me-l").textContent = me.name;
+  }
 }
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => {
   lang = b.dataset.lang; try { localStorage.setItem("wfLang", lang); } catch {} render();
@@ -489,6 +825,10 @@ $("file").onchange = e => {
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
     photoUrl = c.toDataURL("image/jpeg", 0.8);
     photo = { data: photoUrl.split(",")[1], mimeType: "image/jpeg" };
+    const ts = Math.min(1, 320 / Math.max(img.width, img.height)), tc = document.createElement("canvas");
+    tc.width = Math.round(img.width * ts); tc.height = Math.round(img.height * ts);
+    tc.getContext("2d").drawImage(img, 0, 0, tc.width, tc.height);
+    photo.thumb = tc.toDataURL("image/jpeg", 0.7).split(",")[1];
     $("stampInner").innerHTML = "";
     const im = document.createElement("img"); im.src = photoUrl; im.alt = ""; $("stampInner").appendChild(im);
     URL.revokeObjectURL(img.src);
@@ -598,6 +938,7 @@ function paintVerdict(d, animate) {
 
 function showResult(d) {
   lastResult = d;
+  resetSave();
   const ri = document.createElement("img"); ri.src = photoUrl; ri.alt = "";
   $("resultStamp").replaceChildren(ri);
   $("formView").hidden = true; $("resultView").hidden = false;
@@ -686,6 +1027,262 @@ Answer in ${language}.`;
   msg(t("promptCopied"));
 }
 document.querySelectorAll("[data-prompt]").forEach(b => b.onclick = () => copyPromptNow(b));
+
+
+// ================= Library, Mine, trainer =================
+function randomKey() {
+  const a = crypto.getRandomValues(new Uint8Array(24));
+  return btoa(String.fromCharCode(...a)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+let memKey = null;
+function deviceKey() {
+  try {
+    let k = localStorage.getItem("wfKey");
+    if (!k) { k = randomKey(); localStorage.setItem("wfKey", k); }
+    return k;
+  } catch { return memKey || (memKey = randomKey()); }
+}
+let adminKey = "";
+try { adminKey = localStorage.getItem("wfAdmin") || ""; } catch {}
+let isAdmin = false, me = null;
+
+async function api(path, body, extraHeaders) {
+  const opts = body === undefined ? {} : {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(extraHeaders || {}) },
+    body: JSON.stringify({ key: deviceKey(), ...body }),
+  };
+  const r = await fetch(WORKER_URL.replace(/\/$/, "") + path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(data.error || "default"); e.code = data.error; throw e; }
+  return data;
+}
+const errText = e => T[lang].errors[e.code || e.message] || T[lang].errors.default;
+function note(id, text, isErr) { const el = $(id); el.textContent = text || ""; el.className = "status" + (isErr ? " err" : ""); }
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+function chip(status) { return el("span", "chip " + status, t(status) || status); }
+function fmtDate(ms) { try { return new Date(ms).toLocaleDateString({ en: "en-MY", ms: "ms-MY", zh: "zh-Hans-MY" }[lang], { day: "numeric", month: "short", year: "numeric" }); } catch { return ""; } }
+function thumbEl(id) { const w = el("span", "thumb"); const im = el("img"); im.loading = "lazy"; im.alt = ""; im.src = `/img/${id}/thumb`; w.appendChild(im); return w; }
+
+// ---- Tabs ----
+let currentTab = "check";
+function showTab(name, push) {
+  currentTab = name;
+  $("checkTab").hidden = name !== "check";
+  $("libraryTab").hidden = name !== "library";
+  $("mineTab").hidden = name !== "mine";
+  document.querySelector(".rule").hidden = name === "mine";
+  document.querySelectorAll("[data-tab]").forEach(b => { if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  if (push !== false) { try { history.replaceState(null, "", name === "check" ? location.pathname : "#" + name); } catch {} }
+  window.scrollTo({ top: 0 });
+  if (name === "library") { $("libDetail").hidden = true; $("libList").hidden = false; loadLibrary(true); }
+  if (name === "mine") { loadMe(); loadMine(); }
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+// ---- Save from a check ----
+function resetSave() {
+  $("saveBtn").disabled = false; $("saveBtn").hidden = false;
+  $("saveBtn").querySelector("span").textContent = t("saveBtn");
+  note("saveMsg", "");
+  $("postAsWrap").hidden = !me;
+  if (me) $("pa-me-l").textContent = me.name;
+}
+$("saveBtn").onclick = async () => {
+  const d = lastResult; if (!d || !photo) return;
+  const b = $("saveBtn"); if (b.getAttribute("aria-busy") === "true") return;
+  b.setAttribute("aria-busy", "true"); note("saveMsg", t("loading"));
+  try {
+    const anon = !me || (document.querySelector("input[name=postas]:checked") || {}).value === "anon";
+    const draft = d.draft || {};
+    await api("/api/nominations", {
+      anonymous: anon, image: photo.data, thumb: photo.thumb,
+      nomination: {
+        title: draft.title || d.objectGuess || "Untitled", description: draft.description || "", supportingInfo: draft.supportingInfo || "",
+        objectGuess: d.objectGuess || "", rating: d.rating, checks: d.checks || [], issues: d.issues || [], lang
+      }
+    });
+    b.hidden = true; note("saveMsg", t("saved"));
+  } catch (e) { note("saveMsg", errText(e), true); }
+  finally { b.removeAttribute("aria-busy"); }
+};
+
+// ---- Library ----
+let libPage = 0, libFilter = "", libTimer = null;
+async function loadLibrary(reset) {
+  if (reset) { libPage = 0; $("libItems").innerHTML = ""; }
+  note("libMsg", t("loading"));
+  try {
+    const q = encodeURIComponent($("libQ").value.trim());
+    const r = await fetch(`/api/library?q=${q}&status=${libFilter}&page=${libPage}`);
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(data.error || "default"); e.code = data.error; throw e; }
+    const ul = $("libItems");
+    data.items.forEach(it => {
+      const li = el("li", "item");
+      const open = el("button", "open"); open.type = "button";
+      open.appendChild(thumbEl(it.id));
+      const m = el("span", "meta");
+      m.appendChild(el("b", null, it.title));
+      const row = el("span", "row"); row.appendChild(chip(it.status));
+      row.appendChild(el("span", "by", (it.trainer || t("anonBy")) + " · " + fmtDate(it.decided)));
+      m.appendChild(row);
+      if (it.status === "rejected" && it.reason) m.appendChild(el("span", "why", it.reason));
+      open.appendChild(m); open.onclick = () => openDetail(it.id);
+      li.appendChild(open); ul.appendChild(li);
+    });
+    ul.hidden = !ul.children.length;
+    $("libEmpty").hidden = !!ul.children.length;
+    $("libMore").hidden = !data.more;
+    note("libMsg", "");
+  } catch (e) { note("libMsg", errText(e), true); }
+}
+$("libQ").oninput = () => { clearTimeout(libTimer); libTimer = setTimeout(() => loadLibrary(true), 350); };
+$("libQ").onkeydown = e => { if (e.key === "Enter") { clearTimeout(libTimer); loadLibrary(true); e.target.blur(); } };
+document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => {
+  libFilter = b.dataset.filter;
+  document.querySelectorAll("[data-filter]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  loadLibrary(true);
+});
+$("libMore").onclick = () => { libPage++; loadLibrary(false); };
+
+let detailId = null;
+async function openDetail(id) {
+  detailId = id;
+  $("libList").hidden = true; $("libDetail").hidden = false; window.scrollTo({ top: 0 });
+  $("dTitleH").textContent = t("loading");
+  ["dReasonSec", "dDescSec", "dSuppSec", "dChecksSec"].forEach(x => $(x).hidden = true);
+  $("dPhoto").replaceChildren();
+  try {
+    const r = await fetch(`/api/nominations/${id}`); const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "default");
+    const im = el("img"); im.alt = ""; im.src = `/img/${id}/full`; $("dPhoto").replaceChildren(im);
+    $("dTitleH").textContent = d.title;
+    const c = $("dStatus"); c.className = "chip " + d.status; c.textContent = t(d.status);
+    $("dBy").textContent = (d.trainer || t("anonBy")) + " · " + fmtDate(d.decided);
+    $("dReason").textContent = d.reason || ""; $("dReasonSec").hidden = !(d.status === "rejected" && d.reason);
+    $("dDescP").textContent = d.description || ""; $("dDescSec").hidden = !d.description;
+    $("dSuppP").textContent = d.supporting || ""; $("dSuppSec").hidden = !d.supporting;
+    const ul = $("dChecks"); ul.innerHTML = "";
+    const icon = { pass: "i-check", warn: "i-alert", fail: "i-x" };
+    (d.checks || []).forEach(ch => {
+      const li = el("li", ch.status);
+      li.innerHTML = `<span class="badge"><svg class="icon" aria-hidden="true"><use href="#${icon[ch.status] || "i-alert"}"/></svg></span><span><b></b><span class="n"></span></span>`;
+      li.querySelector("b").textContent = ch.item; li.querySelector(".n").textContent = ch.note;
+      ul.appendChild(li);
+    });
+    $("dChecksSec").hidden = !(d.checks && d.checks.length);
+    $("dAdmin").hidden = !isAdmin;
+    $("dTitleH").focus?.();
+  } catch (e) { $("dTitleH").textContent = T[lang].errors.default; }
+}
+$("libBack").onclick = () => { $("libDetail").hidden = true; $("libList").hidden = false; };
+$("dAdminDel").onclick = async () => {
+  const b = $("dAdminDel");
+  if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = t("delConfirm"); setTimeout(() => { delete b.dataset.armed; b.textContent = t("adminDelete"); }, 3000); return; }
+  try {
+    const r = await fetch(`/api/admin/delete/${detailId}`, { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey }, body: "{}" });
+    if (!r.ok) throw new Error();
+    delete b.dataset.armed; b.textContent = t("adminDelete");
+    $("libDetail").hidden = true; $("libList").hidden = false; loadLibrary(true);
+  } catch { b.textContent = T[lang].errors.default; }
+};
+
+// ---- Mine ----
+async function loadMe() {
+  try { me = (await api("/api/me", {})).trainer; } catch { me = null; }
+  $("tKnown").hidden = !me; $("tForm").hidden = !!me;
+  if (me) { $("tName").textContent = me.name; $("tEnd").textContent = me.codeEnd; }
+}
+async function loadMine() {
+  note("mineMsg", t("loading"));
+  try {
+    const { items } = await api("/api/mine", {});
+    const ul = $("mineItems"); ul.innerHTML = "";
+    items.forEach(it => ul.appendChild(mineRow(it)));
+    ul.hidden = !items.length; $("mineEmpty").hidden = !!items.length;
+    note("mineMsg", "");
+  } catch (e) { note("mineMsg", errText(e), true); }
+}
+function mineRow(it) {
+  const li = el("li");
+  const top = el("div", "item"); top.style.borderTop = "0";
+  top.appendChild(thumbEl(it.id));
+  const m = el("div", "meta"); m.appendChild(el("b", null, it.title));
+  const row = el("div", "row"); row.appendChild(chip(it.status));
+  row.appendChild(el("span", "by", (it.anonymous ? t("anonBy") + " · " : "") + fmtDate(it.decided || it.created)));
+  m.appendChild(row);
+  if (it.status === "rejected" && it.reason) m.appendChild(el("div", "why", it.reason));
+  top.appendChild(m); li.appendChild(top);
+
+  const acts = el("div", "actions");
+  const btn = (label, cls, fn) => { const b = el("button", "mini " + (cls || ""), label); b.type = "button"; b.onclick = fn; acts.appendChild(b); return b; };
+  const setStatus = async (status, reason) => {
+    try { await api(`/api/nominations/${it.id}/status`, { status, reason }); loadMine(); }
+    catch (e) { note("mineMsg", errText(e), true); }
+  };
+  if (it.status === "pending") {
+    btn(t("markAccepted"), "ok", () => setStatus("accepted"));
+    btn(t("markRejected"), "bad", () => {
+      acts.innerHTML = "";
+      const inp = el("input"); inp.type = "text"; inp.maxLength = 300; inp.placeholder = t("reasonPh"); inp.className = "wide";
+      inp.setAttribute("aria-label", t("reasonPh"));
+      acts.appendChild(inp);
+      btn(t("cancel"), "", () => loadMine());
+      btn(t("confirmReject"), "bad", () => setStatus("rejected", inp.value));
+      inp.focus();
+    });
+  } else {
+    btn(t("undo"), "", () => setStatus("pending"));
+  }
+  const del = btn(t("del"), "", async () => {
+    if (!del.dataset.armed) { del.dataset.armed = "1"; del.classList.add("arm"); del.textContent = t("delConfirm"); setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.classList.remove("arm"); del.textContent = t("del"); } }, 3000); return; }
+    try { await api(`/api/nominations/${it.id}/delete`, {}); loadMine(); } catch (e) { note("mineMsg", errText(e), true); }
+  });
+  if (it.status === "pending") del.classList.add("wide");
+  li.appendChild(acts);
+  return li;
+}
+
+$("tRegister").onclick = async () => {
+  note("tMsg", "");
+  try {
+    const r = await api("/api/trainer", { name: $("tNameIn").value.trim(), code: $("tCodeIn").value });
+    me = { name: r.name, codeEnd: r.codeEnd };
+    $("tRecoveryCode").textContent = r.recovery; $("tRecovery").hidden = false;
+    await loadMe(); loadMine();
+  } catch (e) { note("tMsg", errText(e), true); }
+};
+$("tRecoveryCopy").onclick = () => copyText($("tRecoveryCode").textContent, $("tRecoveryCopy"));
+$("tRecoverToggle").onclick = () => { $("tRecoverForm").hidden = !$("tRecoverForm").hidden; };
+$("tRecover").onclick = async () => {
+  note("tMsg", "");
+  try { await api("/api/trainer/recover", { code: $("tRcCode").value, recovery: $("tRcKey").value }); await loadMe(); loadMine(); }
+  catch (e) { note("tMsg", errText(e), true); }
+};
+
+// ---- Admin ----
+async function checkAdmin() {
+  if (!adminKey) { isAdmin = false; return; }
+  try {
+    const r = await fetch("/api/admin/check", { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey }, body: "{}" });
+    isAdmin = r.ok;
+  } catch { isAdmin = false; }
+}
+$("adminSave").onclick = async () => {
+  adminKey = $("adminKeyIn").value.trim();
+  await checkAdmin();
+  try { if (isAdmin) localStorage.setItem("wfAdmin", adminKey); else localStorage.removeItem("wfAdmin"); } catch {}
+  note("adminMsg", isAdmin ? t("adminOn") : t("adminBad"), !isAdmin);
+};
+
+// ---- Start ----
+checkAdmin();
+loadMe();
+{
+  const h = location.hash.replace("#", "");
+  if (h === "library" || h === "mine") showTab(h, false); else showTab("check", false);
+}
 
 render();
 </script>

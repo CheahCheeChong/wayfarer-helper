@@ -18,11 +18,17 @@ DAILY_LIMIT = "5"                    # analyses per person per day (needs the KV
 ALLOWED_ORIGINS = ""                 # empty = only this site may use the API
 THINKING_LEVEL = "low"               # "low" = faster answers; "default" lets the model decide
 
-# Per-person daily limit. Create a KV namespace in Cloudflare, paste its ID below,
-# then remove the # from the three lines.
-# [[kv_namespaces]]
-# binding = "RATE_KV"
-# id = "PASTE_YOUR_KV_NAMESPACE_ID_HERE"
+# Storage. Cloudflare creates these automatically on the first deploy (no IDs needed).
+# Daily check limit per person:
+[[kv_namespaces]]
+binding = "RATE_KV"
 
-# The Gemini API key is NOT stored here. Add it in Cloudflare:
-# Worker > Settings > Variables and Secrets > Add > Secret, name GEMINI_API_KEY
+# Nomination library (trainers, saved nominations, photos):
+[[d1_databases]]
+binding = "DB"
+database_name = "wayfarer-helper-library"
+
+# Secrets are NOT stored here. Add them in Cloudflare:
+# Worker > Settings > Variables and Secrets > Add > Secret
+#   GEMINI_API_KEY  your Google AI Studio key
+#   ADMIN_KEY       a long password you make up, for deleting posts in the library
