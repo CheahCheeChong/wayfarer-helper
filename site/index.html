@@ -239,8 +239,11 @@
   .filters { display: flex; gap: 6px; margin: 0 0 14px; flex-wrap: wrap; }
   .filters button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; min-height: 40px; padding: 0 14px; font-weight: 500; cursor: pointer; }
   .filters button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .filters .mine-chip { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
-  .filters .mine-chip .icon { width: 16px; height: 16px; }
+  .filters { flex-wrap: nowrap; }
+  .filters button { flex: none; }
+  .filters .mine-chip { width: 40px; padding: 0; display: grid; place-items: center; margin-left: auto; border-radius: 50%; }
+  .filters .mine-chip .icon { width: 20px; height: 20px; }
+  .filters .mine-chip[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
   .mine-who { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .9375rem; margin: 0 0 6px; }
   .mine-who b { color: var(--ink); }
   .mine-who .linkbtn { padding: 0; min-height: 40px; }
@@ -539,7 +542,7 @@
         <button type="button" data-filter="" aria-pressed="true" data-t="all"></button>
         <button type="button" data-filter="accepted" aria-pressed="false" data-t="accepted"></button>
         <button type="button" data-filter="rejected" aria-pressed="false" data-t="rejected"></button>
-        <button type="button" data-filter="mine" aria-pressed="false" class="mine-chip"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span data-t="tabMine"></span></button>
+        <button type="button" id="mineToggle" aria-pressed="false" class="mine-chip"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span class="sr-only" data-t="mineOnly"></span></button>
       </div>
       <div id="libAll">
         <ul class="items sheet" id="libItems" hidden></ul>
@@ -881,6 +884,8 @@ const T = {
     adminResetShort: "Reset recovery code",
     trainerCodeLbl: "Trainer code",
     recoverIntro: "Enter your trainer code and the recovery code you saved. Your trainer name and nominations move to this phone.",
+    mineOnly: "Show only mine",
+    noMatch: "Nothing matches. Try another word or filter.",
     errors: {
       trainer_not_found: "No trainer with that name.",
       not_admin: "Admin key not accepted. Sign in again.",
@@ -1048,6 +1053,8 @@ const T = {
     adminResetShort: "Set semula kod",
     trainerCodeLbl: "Kod jurulatih",
     recoverIntro: "Masukkan kod jurulatih dan kod pemulihan yang anda simpan. Nama jurulatih dan pencalonan anda akan dipindahkan ke telefon ini.",
+    mineOnly: "Tunjuk milik saya sahaja",
+    noMatch: "Tiada yang sepadan. Cuba perkataan atau penapis lain.",
     errors: {
       trainer_not_found: "Tiada jurulatih dengan nama itu.",
       not_admin: "Kunci admin tidak diterima. Log masuk semula.",
@@ -1215,6 +1222,8 @@ const T = {
     adminResetShort: "重置恢复码",
     trainerCodeLbl: "训练师代码",
     recoverIntro: "输入你的训练师代码和保存的恢复码。你的训练师名称和提名会转到这部手机。",
+    mineOnly: "只看我的",
+    noMatch: "没有匹配的结果，换个词或筛选试试。",
     errors: {
       trainer_not_found: "找不到该名称的训练师。",
       not_admin: "管理员密钥无效，请重新登录。",
@@ -1542,7 +1551,7 @@ function showTab(name, push) {
   $("libraryTab").hidden = name !== "library";
 
   document.querySelectorAll("[data-tab]").forEach(b => { if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  if (push !== false) { try { history.replaceState(null, "", name === "check" ? location.pathname : (libFilter === "mine" ? "#mine" : "#library")); } catch {} }
+  if (push !== false) { try { history.replaceState(null, "", name === "check" ? location.pathname : (mineOn ? "#mine" : "#library")); } catch {} }
   window.scrollTo({ top: 0 });
   $("detailView").hidden = true;
   if (name === "library") { $("libList").hidden = false; applyFilter(); }
@@ -1580,7 +1589,7 @@ $("saveBtn").onclick = async () => {
 };
 
 // ---- Library ----
-let libPage = 0, libFilter = "", libTimer = null;
+let libPage = 0, libFilter = "", libTimer = null, mineOn = false, mineCache = [];
 async function loadLibrary(reset) {
   if (reset) { libPage = 0; $("libItems").innerHTML = ""; }
   note("libMsg", t("loading"));
@@ -1609,19 +1618,20 @@ async function loadLibrary(reset) {
     note("libMsg", "");
   } catch (e) { note("libMsg", errText(e), true); }
 }
-$("libQ").oninput = () => { clearTimeout(libTimer); libTimer = setTimeout(() => loadLibrary(true), 350); };
-$("libQ").onkeydown = e => { if (e.key === "Enter") { clearTimeout(libTimer); loadLibrary(true); e.target.blur(); } };
+$("libQ").oninput = () => { clearTimeout(libTimer); if (mineOn) renderMine(); else libTimer = setTimeout(() => loadLibrary(true), 350); };
+$("libQ").onkeydown = e => { if (e.key === "Enter") { clearTimeout(libTimer); if (mineOn) renderMine(); else loadLibrary(true); e.target.blur(); } };
 function applyFilter() {
-  const mineOn = libFilter === "mine";
   document.querySelectorAll("[data-filter]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.filter === libFilter)));
-  $("libSearchRow").hidden = mineOn; $("libAll").hidden = mineOn; $("mineBlock").hidden = !mineOn;
+  $("mineToggle").setAttribute("aria-pressed", String(mineOn));
+  $("libAll").hidden = mineOn; $("mineBlock").hidden = !mineOn;
   if (mineOn) { paintMineWho(); loadMe(); loadMine(); } else loadLibrary(true);
 }
-document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => {
-  libFilter = b.dataset.filter;
-  try { history.replaceState(null, "", libFilter === "mine" ? "#mine" : "#library"); } catch {}
+document.querySelectorAll("[data-filter]").forEach(b => b.onclick = () => { libFilter = b.dataset.filter; applyFilter(); });
+$("mineToggle").onclick = () => {
+  mineOn = !mineOn;
+  try { history.replaceState(null, "", mineOn ? "#mine" : "#library"); } catch {}
   applyFilter();
-});
+};
 $("libMore").onclick = () => { libPage++; loadLibrary(false); };
 
 let detailId = null, detailFrom = "library", detailScroll = 0;
@@ -1694,11 +1704,19 @@ async function loadMine() {
   note("mineMsg", t("loading"));
   try {
     const { items } = await api("/api/mine", {});
-    const ul = $("mineItems"); ul.innerHTML = "";
-    items.forEach(it => ul.appendChild(mineRow(it)));
-    ul.hidden = !items.length; $("mineEmpty").hidden = !!items.length;
-    note("mineMsg", "");
+    mineCache = items; note("mineMsg", ""); renderMine();
   } catch (e) { note("mineMsg", errText(e), true); }
+}
+function renderMine() {
+  const q = $("libQ").value.trim().toLowerCase();
+  const list = mineCache.filter(it =>
+    (!libFilter || it.status === libFilter) &&
+    (!q || [it.title, it.reason, me && !it.anonymous ? me.name : ""].some(v => String(v || "").toLowerCase().includes(q))));
+  const ul = $("mineItems"); ul.innerHTML = "";
+  list.forEach(it => ul.appendChild(mineRow(it)));
+  ul.hidden = !list.length;
+  $("mineEmpty").hidden = !!list.length;
+  $("mineEmpty").textContent = mineCache.length ? t("noMatch") : t("mineEmpty");
 }
 function chev() { const w = document.createElement("span"); w.innerHTML = '<svg class="icon" aria-hidden="true" style="color:var(--ink-2);width:18px;height:18px;align-self:center"><use href="#i-right"/></svg>'; return w.firstChild; }
 function mineRow(it) {
@@ -1749,7 +1767,7 @@ $("tRegister").onclick = async () => {
     $("tForm").hidden = true;
     $("tRecoveryCode").textContent = r.recovery; $("tRecovery").hidden = false;
     await loadMe(); renderSettings(); $("spTitle").textContent = t("addTrainer");
-    if (libFilter === "mine") loadMine();
+    if (mineOn) loadMine();
   } catch (e) { note("tMsg", errText(e), true); }
 };
 $("tRecoveryCopy").onclick = () => copyText($("tRecoveryCode").textContent, $("tRecoveryCopy"));
@@ -1758,7 +1776,7 @@ $("tRecover").onclick = async () => {
   try {
     await api("/api/trainer/recover", { code: $("tRcCode").value, recovery: $("tRcKey").value });
     await loadMe(); go(null);
-    if (libFilter === "mine") loadMine();
+    if (mineOn) loadMine();
   } catch (e) { note("rcMsg", errText(e), true); }
 };
 
@@ -1889,7 +1907,7 @@ $("mSwitchGo").onclick = async () => {
   try { localStorage.setItem("wfKey", randomKey()); localStorage.removeItem("wfSkipSetup"); } catch { memKey = randomKey(); }
   me = null; $("tRecovery").hidden = true;
   await loadMe(); go("recover");
-  if (libFilter === "mine") loadMine();
+  if (mineOn) loadMine();
 };
 $("mRemoveGo").onclick = async () => {
   note("remMsg", "");
@@ -1897,7 +1915,7 @@ $("mRemoveGo").onclick = async () => {
     await api("/api/trainer/remove", {});
     me = null; $("tRecovery").hidden = true;
     await loadMe(); go(null);
-    if (libFilter === "mine") loadMine();
+    if (mineOn) loadMine();
   } catch (e) { note("remMsg", errText(e), true); }
 };
 $("adminSave").onclick = async () => {
@@ -1950,7 +1968,7 @@ checkAdmin().then(() => { $("fabDot").hidden = !isAdmin; });
 loadMe();
 {
   const h = location.hash.replace("#", "");
-  if (h === "mine") { libFilter = "mine"; showTab("library", false); }
+  if (h === "mine") { mineOn = true; showTab("library", false); }
   else if (h === "library") showTab("library", false); else showTab("check", false);
 }
 
