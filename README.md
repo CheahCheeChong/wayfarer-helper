@@ -72,6 +72,8 @@ If a deploy fails with a permissions error about KV or D1, create them by hand: 
 - **Settings (gear button, bottom right):** edit trainer name or code, get a new recovery code, switch trainer, remove the name, and admin.
 - **Lost recovery code and lost phone:** the admin opens Settings → Reset a trainer's recovery code, checks the trainer's in-game profile in person (name and last 4 digits of the trainer code), and hands over the new code. The trainer then uses Settings → "Moving to a new phone?". All their nominations come back.
 - **Deleting:** owners can delete their own posts in **Library → Mine**. The admin can delete any post from the Library.
+- **Reports:** anyone can tap **Report** on a public nomination. After 3 reports from different phones it is hidden until the admin checks it in **Settings → Review public nominations** and taps **Keep** (or deletes it).
+- **Sharing:** each nomination has a **Share** button. The link opens that nomination directly.
 - **Limits:** 20 saves per phone per day. Photos are stored at about 1024px, plus a small thumbnail.
 
 ---
@@ -82,7 +84,8 @@ Edit any file on github.com or in the GitHub app and commit. Cloudflare redeploy
 - **Wording / translations:** the `T` object in `site/index.html`
 - **AI instructions and criteria:** `buildPrompt` in `src/worker.js`
 - **Text limits** (50 / 250 / 500): `LIMITS` in `src/worker.js`
-- **Model or daily limit:** `wrangler.toml`
+- **Model or daily limits:** `wrangler.toml`. `DAILY_LIMIT` is checks per phone per day (default 15). `IP_DAILY_LIMIT` is checks per internet connection per day (default 150), because many phones share one address on Malaysian mobile networks and venue Wi‑Fi.
+- **Other limits** (`src/library.js`): 20 saves per phone and 40 per connection per day; 5 wrong admin keys per connection locks admin sign-in for an hour.
 
 Settings live in `wrangler.toml`, not the Cloudflare dashboard, because each deploy resets dashboard variables to the file. Secrets such as `GEMINI_API_KEY` are kept.
 
@@ -100,10 +103,10 @@ Settings live in `wrangler.toml`, not the Cloudflare dashboard, because each dep
 Some home Wi‑Fi networks block `workers.dev`. Your own domain (roughly RM40–60 a year) avoids that and is easier to remember:
 1. Buy or transfer a domain into Cloudflare (**Domain Registration**).
 2. Open the Worker → **Settings → Domains & Routes → Add → Custom domain**, e.g. `wayfarer.yourdomain.com`.
-3. No code changes needed: the website and API share the same address.
+3. The website and API share the same address. One small edit: in `site/index.html`, change the two `og:` links (`og:url`, `og:image`) to the new domain so WhatsApp link previews keep working.
 
 ## Good to know
 - **Don't edit code in Cloudflare's online editor.** The next GitHub deploy overwrites it. Edit on GitHub instead.
 - **Quota:** the Gemini free tier has a daily request limit, visible in AI Studio. It resets at midnight US Pacific time (3–4pm Malaysia time). When it runs out, users see a message and can use **Copy prompt**.
-- **Privacy:** photos are resized in the browser, which strips GPS/EXIF, and nothing is stored. Google may use free-tier inputs to improve its products, and the page tells users this.
+- **Privacy:** photos are resized in the browser, which strips GPS/EXIF. A photo is only stored if the user taps Save, and only becomes public after they mark Wayfarer's decision. Google may use free-tier inputs to improve its products, and the page tells users this.
 - **If analyses start failing:** Google may have renamed the model. Change `GEMINI_MODEL` in `wrangler.toml` to a current Flash model listed in AI Studio.

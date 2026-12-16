@@ -11,6 +11,9 @@ const MAX_IMG_BYTES = 600_000;   // full photo (site sends ~100-250 KB)
 const MAX_THUMB_BYTES = 80_000;  // list thumbnail (~15-40 KB)
 const MAX_SAVES_PER_DAY = 20;    // per phone
 const PAGE_SIZE = 20;
+const MAX_SAVES_PER_IP = 40;     // per internet connection per day (stops "clear browser, save again" spam)
+const REPORTS_TO_HIDE = 3;       // reports from different phones before a public nomination is hidden for admin review
+const ADMIN_TRIES = 5;           // wrong admin keys per connection per hour before a 1-hour lockout
 
 let schemaReady = false;
 async function ensureSchema(db) {
@@ -42,6 +45,14 @@ async function ensureSchema(db) {
       thumb BLOB)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS nom_owner ON nominations(owner_hash, created)`),
     db.prepare(`CREATE INDEX IF NOT EXISTS nom_public ON nominations(status, decided)`),
+    // One report per phone per nomination
+    db.prepare(`CREATE TABLE IF NOT EXISTS reports (
+      nom_id TEXT NOT NULL,
+      reporter_hash TEXT NOT NULL,
+      created INTEGER NOT NULL,
+      PRIMARY KEY (nom_id, reporter_hash))`),
+    // Nominations an admin looked at and kept: reports no longer hide them
+    db.prepare(`CREATE TABLE IF NOT EXISTS reviewed (nom_id TEXT PRIMARY KEY, created INTEGER NOT NULL)`),
   ]);
   schemaReady = true;
 }
@@ -64,6 +75,10 @@ const randomToken = (bytes = 12) => {
   const a = crypto.getRandomValues(new Uint8Array(bytes));
   return [...a].map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
 };
+// Hidden = enough reports and no admin has kept it yet
+const NOT_HIDDEN = `NOT (n.id NOT IN (SELECT nom_id FROM reviewed) AND (SELECT COUNT(*) FROM reports r WHERE r.nom_id = n.id) >= ${REPORTS_TO_HIDE})`;
+const ipOf = (request) => request.headers.get("CF-Connecting-IP") || "unknown";
+const today = () => new Date().toISOString().slice(0, 10);
 function adminOk(request, env) {
   const given = request.headers.get("X-Admin-Key") || "";
   return !!env.ADMIN_KEY && given.length >= 12 && given === env.ADMIN_KEY;
@@ -91,7 +106,7 @@ export async function handleLibrary(request, env, url, json, originOk) {
     const q = clip(url.searchParams.get("q"), 60);
     const status = url.searchParams.get("status");
     const page = Math.max(0, parseInt(url.searchParams.get("page") || "0", 10) || 0);
-    const where = ["n.status IN ('accepted','rejected')"];
+    const where = ["n.status IN ('accepted','rejected')", NOT_HIDDEN];
     const args = [];
     if (status === "accepted" || status === "rejected") { where.push("n.status = ?"); args.push(status); }
     if (q) {
@@ -111,7 +126,7 @@ export async function handleLibrary(request, env, url, json, originOk) {
     const row = await db.prepare(`SELECT n.id, n.title, n.description, n.supporting, n.object_guess, n.rating, n.checks, n.issues,
         n.status, n.reason, n.created, n.decided, t.name AS trainer
       FROM nominations n LEFT JOIN trainers t ON t.code = n.trainer_code
-      WHERE n.id = ? AND n.status IN ('accepted','rejected')`).bind(m[1]).first();
+      WHERE n.id = ? AND n.status IN ('accepted','rejected')${adminOk(request, env) ? "" : " AND " + NOT_HIDDEN}`).bind(m[1]).first();
     if (!row) return json({ error: "not_found" }, 404);
     return json(parseRow(row));
   }
@@ -121,7 +136,19 @@ export async function handleLibrary(request, env, url, json, originOk) {
   if (!originOk) return json({ error: "origin_not_allowed" }, 403);
   let body;
   try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400); }
-  const isAdmin = adminOk(request, env);
+  // Admin key guessing: after ADMIN_TRIES wrong keys from one connection, refuse admin for an hour
+  const givenAdmin = request.headers.get("X-Admin-Key") || "";
+  let isAdmin = false;
+  if (givenAdmin) {
+    const tryKey = `adm:${ipOf(request)}`;
+    const tries = env.RATE_KV ? parseInt((await env.RATE_KV.get(tryKey)) || "0", 10) : 0;
+    if (tries >= ADMIN_TRIES) {
+      if (path.startsWith("/api/admin/")) return json({ error: "too_many_tries" }, 429);
+    } else {
+      isAdmin = adminOk(request, env);
+      if (!isAdmin && env.RATE_KV) await env.RATE_KV.put(tryKey, String(tries + 1), { expirationTtl: 3600 });
+    }
+  }
 
   // Admin check (used by the page to unlock admin delete buttons)
   if (path === "/api/admin/check") return json({ ok: isAdmin }, isAdmin ? 200 : 403);
@@ -130,7 +157,35 @@ export async function handleLibrary(request, env, url, json, originOk) {
   m = path.match(/^\/api\/admin\/delete\/([a-f0-9-]{36})$/);
   if (m) {
     if (!isAdmin) return json({ error: "not_admin" }, 403);
-    await db.prepare("DELETE FROM nominations WHERE id = ?").bind(m[1]).run();
+    await db.batch([
+      db.prepare("DELETE FROM nominations WHERE id = ?").bind(m[1]),
+      db.prepare("DELETE FROM reports WHERE nom_id = ?").bind(m[1]),
+      db.prepare("DELETE FROM reviewed WHERE nom_id = ?").bind(m[1]),
+    ]);
+    return json({ ok: true });
+  }
+
+  // Admin review list: public nominations, reported ones first, then newest
+  if (path === "/api/admin/recent") {
+    if (!isAdmin) return json({ error: "not_admin" }, 403);
+    const { results } = await db.prepare(`SELECT n.id, n.title, n.status, n.decided, t.name AS trainer,
+        (SELECT COUNT(*) FROM reports r WHERE r.nom_id = n.id) AS reports,
+        n.id IN (SELECT nom_id FROM reviewed) AS kept
+      FROM nominations n LEFT JOIN trainers t ON t.code = n.trainer_code
+      WHERE n.status IN ('accepted','rejected')
+      ORDER BY (CASE WHEN n.id NOT IN (SELECT nom_id FROM reviewed) AND (SELECT COUNT(*) FROM reports r WHERE r.nom_id = n.id) > 0 THEN 0 ELSE 1 END), n.decided DESC
+      LIMIT 40`).all();
+    return json({ items: results.map((r) => ({ ...r, hidden: !r.kept && r.reports >= REPORTS_TO_HIDE })) });
+  }
+
+  // Admin keeps a reported nomination: clears its reports and stops new ones hiding it
+  m = path.match(/^\/api\/admin\/keep\/([a-f0-9-]{36})$/);
+  if (m) {
+    if (!isAdmin) return json({ error: "not_admin" }, 403);
+    await db.batch([
+      db.prepare("DELETE FROM reports WHERE nom_id = ?").bind(m[1]),
+      db.prepare("INSERT OR IGNORE INTO reviewed (nom_id, created) VALUES (?, ?)").bind(m[1], Date.now()),
+    ]);
     return json({ ok: true });
   }
 
@@ -147,6 +202,16 @@ export async function handleLibrary(request, env, url, json, originOk) {
 
   if (!validKey(body.key)) return json({ error: "bad_key" }, 400);
   const keyHash = await sha256("k:" + body.key);
+
+  // Report a public nomination (one report per phone; owners can't report their own)
+  m = path.match(/^\/api\/report\/([a-f0-9-]{36})$/);
+  if (m) {
+    const row = await db.prepare("SELECT owner_hash, status FROM nominations WHERE id = ?").bind(m[1]).first();
+    if (!row || !["accepted", "rejected"].includes(row.status)) return json({ error: "not_found" }, 404);
+    if (row.owner_hash === keyHash) return json({ error: "own_nomination" }, 400);
+    await db.prepare("INSERT OR IGNORE INTO reports (nom_id, reporter_hash, created) VALUES (?, ?, ?)").bind(m[1], keyHash, Date.now()).run();
+    return json({ ok: true });
+  }
 
   // Who am I (trainer profile tied to this phone key)
   if (path === "/api/me") {
@@ -246,6 +311,9 @@ export async function handleLibrary(request, env, url, json, originOk) {
     const since = Date.now() - 86_400_000;
     const count = await db.prepare("SELECT COUNT(*) AS c FROM nominations WHERE owner_hash = ? AND created > ?").bind(keyHash, since).first();
     if ((count?.c || 0) >= MAX_SAVES_PER_DAY) return json({ error: "save_limit" }, 429);
+    const ipKey = `sv:${today()}:${ipOf(request)}`;
+    const ipSaves = env.RATE_KV ? parseInt((await env.RATE_KV.get(ipKey)) || "0", 10) : 0;
+    if (ipSaves >= MAX_SAVES_PER_IP) return json({ error: "save_limit_ip" }, 429);
     const d = body.nomination || {};
     const title = clip(d.title, LIMITS.title);
     if (!title) return json({ error: "missing_title" }, 400);
@@ -262,6 +330,7 @@ export async function handleLibrary(request, env, url, json, originOk) {
       .bind(id, keyHash, asTrainer, title, clip(d.description, LIMITS.description), clip(d.supportingInfo, LIMITS.supportingInfo),
         clip(d.objectGuess, LIMITS.guess), ["strong", "possible", "unlikely"].includes(d.rating) ? d.rating : null,
         JSON.stringify(checks), JSON.stringify(issues), clip(d.lang, 5), Date.now(), img, thumb).run();
+    if (env.RATE_KV) await env.RATE_KV.put(ipKey, String(ipSaves + 1), { expirationTtl: 172800 });
     return json({ ok: true, id });
   }
 
@@ -290,7 +359,11 @@ export async function handleLibrary(request, env, url, json, originOk) {
     if (!row) return json({ error: "not_found" }, 404);
     if (row.owner_hash !== keyHash) return json({ error: "not_owner" }, 403);
     if (m[2] === "delete") {
-      await db.prepare("DELETE FROM nominations WHERE id = ?").bind(m[1]).run();
+      await db.batch([
+        db.prepare("DELETE FROM nominations WHERE id = ?").bind(m[1]),
+        db.prepare("DELETE FROM reports WHERE nom_id = ?").bind(m[1]),
+        db.prepare("DELETE FROM reviewed WHERE nom_id = ?").bind(m[1]),
+      ]);
       return json({ ok: true });
     }
     const status = body.status;

@@ -1,0 +1,15 @@
+{
+  "name": "Wayfarer Nomination Helper",
+  "short_name": "Wayfarer Helper",
+  "description": "Check a possible Wayfarer nomination photo and get an honest draft title, description and supporting info.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#E8EFF6",
+  "theme_color": "#16254A",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

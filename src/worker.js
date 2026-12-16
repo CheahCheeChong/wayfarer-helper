@@ -8,7 +8,8 @@ import { handleLibrary } from "./library.js";
 
 const DEFAULTS = {
   GEMINI_MODEL: "gemini-flash-latest", // change in Settings > Variables if Google renames models
-  DAILY_LIMIT: "5",                    // analyses per person (IP) per day
+  DAILY_LIMIT: "15",                   // analyses per phone per day
+  IP_DAILY_LIMIT: "150",               // analyses per internet connection per day (many phones share one at meetups)
   ALLOWED_ORIGINS: "",
   THINKING_LEVEL: "low",                // "low" is fastest; "default" lets the model decide                 // empty = only this Worker's own page may call /analyze
 };
@@ -89,18 +90,32 @@ export default {
     if (!originOk) return json({ error: "origin_not_allowed" }, 403);
     if (!env.GEMINI_API_KEY) return json({ error: "server_not_configured" }, 500);
 
-    // Per-person daily limit (optional: only if a KV namespace is bound as RATE_KV)
-    const limit = parseInt(cfg.DAILY_LIMIT, 10) || 5;
-    let rlKey = null, used = 0;
-    if (env.RATE_KV) {
-      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-      rlKey = `rl:${new Date().toISOString().slice(0, 10)}:${ip}`;
-      used = parseInt((await env.RATE_KV.get(rlKey)) || "0", 10);
-      if (used >= limit) return json({ error: "daily_limit", limit }, 429);
-    }
-
     let body;
     try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400); }
+
+    // Daily limits (only if a KV namespace is bound as RATE_KV):
+    // DAILY_LIMIT per phone (the page's hidden phone key), and a bigger IP_DAILY_LIMIT per internet
+    // connection, because Malaysian mobile networks and venue Wi-Fi put many phones behind one address.
+    // A request without a phone key falls back to DAILY_LIMIT per connection.
+    const limit = parseInt(cfg.DAILY_LIMIT, 10) || 15;
+    const ipLimit = parseInt(cfg.IP_DAILY_LIMIT, 10) || 150;
+    const day = new Date().toISOString().slice(0, 10);
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const phone = typeof body?.key === "string" && /^[A-Za-z0-9_-]{24,128}$/.test(body.key) ? await sha256hex("k:" + body.key) : null;
+    let rlKey = null, used = 0, ipKey = null, ipUsed = 0;
+    if (env.RATE_KV) {
+      ipKey = `rl:${day}:${ip}`;
+      ipUsed = parseInt((await env.RATE_KV.get(ipKey)) || "0", 10);
+      if (phone) {
+        rlKey = `rp:${day}:${phone.slice(0, 32)}`;
+        used = parseInt((await env.RATE_KV.get(rlKey)) || "0", 10);
+        if (used >= limit) return json({ error: "daily_limit", limit }, 429);
+        if (ipUsed >= ipLimit) return json({ error: "daily_limit_ip", limit: ipLimit }, 429);
+      } else {
+        used = ipUsed;
+        if (used >= limit) return json({ error: "daily_limit", limit }, 429);
+      }
+    }
     const { image, mimeType, answers = {}, lang = "en" } = body || {};
     if (typeof image !== "string" || !image || image.length > MAX_IMAGE_CHARS) return json({ error: "bad_image" }, 400);
     if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) return json({ error: "bad_image_type" }, 400);
@@ -180,8 +195,11 @@ export default {
       for (const k of Object.keys(LIMITS)) result.draft[k] = clip(result.draft[k], LIMITS[k]);
     }
 
-    if (rlKey) await env.RATE_KV.put(rlKey, String(used + 1), { expirationTtl: 172800 });
-    result.remainingToday = rlKey ? Math.max(0, limit - used - 1) : null;
+    if (env.RATE_KV) {
+      await env.RATE_KV.put(ipKey, String(ipUsed + 1), { expirationTtl: 172800 });
+      if (rlKey) await env.RATE_KV.put(rlKey, String(used + 1), { expirationTtl: 172800 });
+    }
+    result.remainingToday = env.RATE_KV ? Math.max(0, limit - used - 1) : null;
     return json(result);
   },
 };
@@ -229,3 +247,7 @@ DRAFT (null if hardRejection):
 Write every text field (including checks, issues, tips) in ${language}.`;
 }
 
+async function sha256hex(s) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(s)));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
