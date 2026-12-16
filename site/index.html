@@ -434,6 +434,18 @@
   .gscreen.gscreen2 { width: 230px; height: 476px; }
   @media (prefers-reduced-motion: reduce) { .gscene, .gfinger, .gtoast2, .gtoast, .gdots button { transition: none; } .gfinger.tap::after { animation: none; } }
 
+  .anon-choice { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .anon-choice .btn { min-height: 48px; font-size: 1rem; }
+  .anon-choice .note { margin: 8px 2px 0; text-align: center; }
+  .hint { position: fixed; right: 16px; bottom: calc(var(--fab-lift, 0px) + 82px + env(safe-area-inset-bottom)); z-index: 21; max-width: min(300px, calc(100vw - 32px)); display: flex; align-items: flex-start; gap: 8px; background: var(--ink); color: #fff; padding: 12px 10px 12px 14px; border-radius: 14px; font-size: .9375rem; line-height: 1.4; box-shadow: 0 8px 22px rgba(22, 37, 74, .3); animation: hintIn .4s cubic-bezier(.16, 1, .3, 1); }
+  .hint::after { content: ""; position: absolute; right: 20px; bottom: -7px; width: 14px; height: 14px; background: var(--ink); transform: rotate(45deg); border-radius: 2px; }
+  .hint-x { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; display: grid; place-items: center; cursor: pointer; }
+  .hint-x .icon { width: 14px; height: 14px; }
+  @keyframes hintIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .fab.pulse { animation: fabPulse 1.2s cubic-bezier(.16, 1, .3, 1) 2; }
+  @keyframes fabPulse { 0% { box-shadow: 0 0 0 0 rgba(179, 38, 30, .55), 0 6px 18px rgba(22, 37, 74, .28); } 100% { box-shadow: 0 0 0 16px rgba(179, 38, 30, 0), 0 6px 18px rgba(22, 37, 74, .28); } }
+  body.in-settings .hint { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .hint, .fab.pulse { animation: none; } }
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { .postmark.strike, .postmark.pending svg, .spinner { animation: none; } }
 </style>
@@ -684,6 +696,7 @@
 <footer data-t="footer"></footer>
 
 
+<div class="hint" id="anonHint" role="status" hidden><span data-t="anonHint"></span><button type="button" class="hint-x" id="anonHintX"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only" data-t="close"></span></button></div>
 <button type="button" class="fab" data-open-settings aria-label="Settings"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg><span class="dot" id="fabDot" hidden></span></button>
 
 <section id="settingsPage" class="spage" hidden aria-labelledby="spTitle">
@@ -849,6 +862,10 @@
         <p class="status" id="tMsg" role="status" aria-live="polite"></p>
       </div>
       <button type="button" class="linkbtn" data-go="recover" data-t="recoverLink"></button>
+      <div class="anon-choice" id="anonChoice" hidden>
+        <button type="button" class="btn btn-quiet" id="stayAnonBtn"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span data-t="stayAnonForever"></span></button>
+        <p class="note" data-t="stayAnonNote"></p>
+      </div>
     </div>
 
     <div id="sp-recover" hidden>
@@ -928,7 +945,7 @@
 </section>
 
 <script>
-const APP_VERSION = "2026-12-16.4 (GO-style walkthrough)";
+const APP_VERSION = "2026-12-16.5 (welcome until named or anonymous)";
 // API location. Leave empty when the Worker serves this page (the default setup).
 const WORKER_URL = "";
 
@@ -1098,6 +1115,10 @@ const T = {
     setup1: "Copy your trainer code in Pokémon GO",
     editStep1: "Changed your code in the game? Copy the new one",
     editStep2: "Update your code or name",
+    later: "Later",
+    stayAnonForever: "Stay anonymous",
+    stayAnonNote: "We won't ask again. Your shared nominations will show as Anonymous.",
+    anonHint: "You're anonymous. You can add your trainer name anytime in Settings.",
     errors: {
       trainer_not_found: "No trainer with that name.",
       not_admin: "Admin key not accepted. Sign in again.",
@@ -1282,6 +1303,10 @@ const T = {
     setup1: "Salin kod jurulatih dalam Pokémon GO",
     editStep1: "Tukar kod dalam permainan? Salin kod baharu",
     editStep2: "Kemas kini kod atau nama anda",
+    later: "Nanti",
+    stayAnonForever: "Kekal tanpa nama",
+    stayAnonNote: "Kami tidak akan tanya lagi. Pencalonan yang anda kongsi akan dipaparkan sebagai Tanpa nama.",
+    anonHint: "Anda tanpa nama. Anda boleh tambah nama jurulatih bila-bila masa dalam Tetapan.",
     errors: {
       trainer_not_found: "Tiada jurulatih dengan nama itu.",
       not_admin: "Kunci admin tidak diterima. Log masuk semula.",
@@ -1466,6 +1491,10 @@ const T = {
     setup1: "在 Pokémon GO 中复制你的训练师代码",
     editStep1: "在游戏中换了代码？复制新代码",
     editStep2: "更新你的代码或名称",
+    later: "稍后",
+    stayAnonForever: "保持匿名",
+    stayAnonNote: "之后不会再询问。你分享的提名会显示为匿名。",
+    anonHint: "你目前匿名。随时可以在“设置”中添加训练师名称。",
     errors: {
       trainer_not_found: "找不到该名称的训练师。",
       not_admin: "管理员密钥无效，请重新登录。",
@@ -2001,7 +2030,8 @@ $("tRegister").onclick = async () => {
     $("tRecoveryCode").textContent = r.recovery; $("tRecovery").hidden = false;
     setOnboarded(); guideStop();
     await loadMe(); renderSettings(); if (!welcomeMode) $("spTitle").textContent = t("addTrainer");
-    $("welcomeDone").hidden = !welcomeMode;
+    $("welcomeDone").hidden = !welcomeMode; $("anonChoice").hidden = true;
+    store.set("wfAnon", "0");
     if (mineOn) loadMine();
   } catch (e) { note("tMsg", errText(e), true); }
 };
@@ -2075,7 +2105,7 @@ function recoveryBlock(container, code, whoLine, note2) {
 }
 function renderSettings() {
   $("spTitle").textContent = welcomeMode ? t("welcomeBar") : t(titleFor(spSub));
-  $("spBack").querySelector("span").textContent = welcomeMode ? t("skip") : t("back");
+  $("spBack").querySelector("span").textContent = welcomeMode ? t("later") : t("back");
   $("sp-list").hidden = !!spSub;
   SUBS.forEach(x => $("sp-" + x).hidden = spSub !== x);
   const av = $("spAvatar");
@@ -2097,6 +2127,7 @@ function go(sub) {
   if (sub === "adminReset") $("resetName").value = "";
   if (sub === "setup") { $("tForm").hidden = false; $("tRecovery").hidden = true; $("welcomeDone").hidden = true; note("tMsg", ""); $("tNameIn").value = ""; $("tCodeIn").value = ""; }
   $("welcomeHead").hidden = !welcomeMode; $("setupIntroP").hidden = welcomeMode;
+  $("anonChoice").hidden = !(welcomeMode && sub === "setup");
   if (sub === "recover") { $("tRcCode").value = ""; $("tRcKey").value = ""; note("rcMsg", ""); }
   renderSettings();
   if (sub === "setup" || sub === "edit") {
@@ -2130,7 +2161,7 @@ function closeSettings() {
 }
 window.addEventListener("popstate", () => { if (!$("settingsPage").hidden) hideSettings(); });
 document.querySelectorAll("[data-open-settings]").forEach(b => b.onclick = () => openSettings());
-$("spBack").onclick = () => { if (welcomeMode) finishWelcome(); else if (spSub) go(null); else closeSettings(); };
+$("spBack").onclick = () => { if (welcomeMode) { laterThisVisit(); finishWelcome(); } else if (spSub) go(null); else closeSettings(); };
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
   go(b.dataset.go);
 });
@@ -2164,7 +2195,7 @@ $("mRemoveGo").onclick = async () => {
   note("remMsg", "");
   try {
     await api("/api/trainer/remove", {});
-    me = null; $("tRecovery").hidden = true;
+    me = null; $("tRecovery").hidden = true; store.set("wfAnon", "1");
     await loadMe(); go(null);
     if (mineOn) loadMine();
   } catch (e) { note("remMsg", errText(e), true); }
@@ -2264,16 +2295,33 @@ $("gCopied").onclick = async () => {
 };
 
 // ---- First visit: lead new users to set up their trainer name ----
+// Shown on every visit until the person adds a trainer name or explicitly chooses to stay anonymous.
+// "Later" only hides it for this visit.
 let welcomeMode = false;
-function onboarded() { try { return localStorage.getItem("wfOnboarded") === "1"; } catch { return true; } }
-function setOnboarded() { try { localStorage.setItem("wfOnboarded", "1"); } catch {} }
-function finishWelcome() { setOnboarded(); welcomeMode = false; closeSettings(); }
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+function choseAnon() { return store.get("wfAnon") === "1"; }
+function setOnboarded() { store.set("wfOnboarded", "1"); }
+function laterThisVisit() { try { sessionStorage.setItem("wfLater", "1"); } catch {} }
+function saidLater() { try { return sessionStorage.getItem("wfLater") === "1"; } catch { return false; } }
+function finishWelcome() { welcomeMode = false; closeSettings(); }
 $("welcomeDone").onclick = finishWelcome;
+let hintTimer = null;
+function showAnonHint() {
+  $("anonHint").hidden = false;
+  const f = document.querySelector(".fab"); f.classList.remove("pulse"); void f.offsetWidth; f.classList.add("pulse");
+  clearTimeout(hintTimer); hintTimer = setTimeout(() => { $("anonHint").hidden = true; }, 9000);
+}
+$("anonHintX").onclick = () => { clearTimeout(hintTimer); $("anonHint").hidden = true; };
+$("stayAnonBtn").onclick = () => {
+  store.set("wfAnon", "1");
+  finishWelcome();
+  setTimeout(showAnonHint, 350);
+};
 
 // ---- Start ----
 $("appVersion").textContent = "Version " + APP_VERSION;
 loadMe().then(() => {
-  if (!me && !onboarded() && !location.hash) openSettings("setup", { welcome: true });
+  if (!me && !choseAnon() && !saidLater() && !location.hash) openSettings("setup", { welcome: true });
 });
 checkAdmin().then(() => { $("fabDot").hidden = !isAdmin; });
 loadMe();
