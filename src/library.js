@@ -13,7 +13,8 @@ const MAX_SAVES_PER_DAY = 20;    // per phone
 const PAGE_SIZE = 20;
 const MAX_SAVES_PER_IP = 40;     // per internet connection per day (stops "clear browser, save again" spam)
 const REPORTS_TO_HIDE = 3;       // reports from different phones before a public nomination is hidden for admin review
-const ADMIN_TRIES = 5;           // wrong admin keys per connection per hour before a 1-hour lockout
+const ADMIN_TRIES = 5;
+const RECOVER_TRIES = 10;         // wrong trainer code + recovery code pairs per connection per hour           // wrong admin keys per connection per hour before a 1-hour lockout
 
 let schemaReady = false;
 async function ensureSchema(db) {
@@ -53,6 +54,19 @@ async function ensureSchema(db) {
       PRIMARY KEY (nom_id, reporter_hash))`),
     // Nominations an admin looked at and kept: reports no longer hide them
     db.prepare(`CREATE TABLE IF NOT EXISTS reviewed (nom_id TEXT PRIMARY KEY, created INTEGER NOT NULL)`),
+    // Browsers/phones signed in to a trainer name (one trainer can have several)
+    db.prepare(`CREATE TABLE IF NOT EXISTS devices (
+      key_hash TEXT PRIMARY KEY,
+      code TEXT NOT NULL,
+      label TEXT,
+      created INTEGER NOT NULL,
+      last_seen INTEGER)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS dev_code ON devices(code)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`),
+    // One time only: trainers created before multi-device sign-in get their one phone as their first device
+    db.prepare(`INSERT OR IGNORE INTO devices (key_hash, code, label, created, last_seen)
+      SELECT key_hash, code, NULL, created, NULL FROM trainers WHERE NOT EXISTS (SELECT 1 FROM meta WHERE k = 'devices_v1')`),
+    db.prepare(`INSERT OR IGNORE INTO meta (k, v) VALUES ('devices_v1', '1')`),
   ]);
   schemaReady = true;
 }
@@ -75,6 +89,22 @@ const randomToken = (bytes = 12) => {
   const a = crypto.getRandomValues(new Uint8Array(bytes));
   return [...a].map((b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
 };
+const MAX_DEVICES = 10;           // browsers/phones per trainer
+const deviceLabel = (l) => clip(l, 40) || null;
+const deviceId = (keyHash) => keyHash.slice(0, 16);
+// The trainer this browser is signed in to (or null)
+async function trainerOf(db, keyHash) {
+  return db.prepare("SELECT t.code, t.name FROM devices d JOIN trainers t ON t.code = d.code WHERE d.key_hash = ?").bind(keyHash).first();
+}
+// Nominations from a browser that signed out stay with the trainer under this holder key
+const holder = (code) => "t:" + code;
+// "Mine" = saved on this browser, on any browser signed in to the same trainer, or kept by the trainer
+function ownedBy(t, keyHash, col = "owner_hash") {
+  return t
+    ? [`(${col} = ? OR ${col} = ? OR ${col} IN (SELECT key_hash FROM devices WHERE code = ?))`, [keyHash, holder(t.code), t.code]]
+    : [`${col} = ?`, [keyHash]];
+}
+
 // Hidden = enough reports and no admin has kept it yet
 const NOT_HIDDEN = `NOT (n.id NOT IN (SELECT nom_id FROM reviewed) AND (SELECT COUNT(*) FROM reports r WHERE r.nom_id = n.id) >= ${REPORTS_TO_HIDE})`;
 const ipOf = (request) => request.headers.get("CF-Connecting-IP") || "unknown";
@@ -151,7 +181,12 @@ export async function handleLibrary(request, env, url, json, originOk) {
   }
 
   // Admin check (used by the page to unlock admin delete buttons)
-  if (path === "/api/admin/check") return json({ ok: isAdmin }, isAdmin ? 200 : 403);
+  if (path === "/api/admin/check") {
+    if (!isAdmin) return json({ ok: false }, 403);
+    const p = await db.prepare(`SELECT COUNT(DISTINCT r.nom_id) AS c FROM reports r
+      WHERE r.nom_id NOT IN (SELECT nom_id FROM reviewed)`).first();
+    return json({ ok: true, pending: p?.c || 0 });
+  }
 
   // Admin delete (no owner key needed)
   m = path.match(/^\/api\/admin\/delete\/([a-f0-9-]{36})$/);
@@ -196,7 +231,12 @@ export async function handleLibrary(request, env, url, json, originOk) {
     const t = await db.prepare("SELECT code, name FROM trainers WHERE name = ? COLLATE NOCASE").bind(name).first();
     if (!t) return json({ error: "trainer_not_found" }, 404);
     const recovery = randomToken(10);
-    await db.prepare("UPDATE trainers SET recovery_hash = ? WHERE code = ?").bind(await sha256("r:" + t.code + ":" + recovery), t.code).run();
+    // The phone may be lost or the old code leaked: sign out every device; nominations stay with the trainer
+    await db.batch([
+      db.prepare("UPDATE trainers SET recovery_hash = ? WHERE code = ?").bind(await sha256("r:" + t.code + ":" + recovery), t.code),
+      db.prepare("UPDATE nominations SET owner_hash = ? WHERE owner_hash IN (SELECT key_hash FROM devices WHERE code = ?)").bind(holder(t.code), t.code),
+      db.prepare("DELETE FROM devices WHERE code = ?").bind(t.code),
+    ]);
     return json({ ok: true, name: t.name, codeEnd: t.code.slice(-4), recovery });
   }
 
@@ -208,14 +248,23 @@ export async function handleLibrary(request, env, url, json, originOk) {
   if (m) {
     const row = await db.prepare("SELECT owner_hash, status FROM nominations WHERE id = ?").bind(m[1]).first();
     if (!row || !["accepted", "rejected"].includes(row.status)) return json({ error: "not_found" }, 404);
-    if (row.owner_hash === keyHash) return json({ error: "own_nomination" }, 400);
-    await db.prepare("INSERT OR IGNORE INTO reports (nom_id, reporter_hash, created) VALUES (?, ?, ?)").bind(m[1], keyHash, Date.now()).run();
+    const me = await trainerOf(db, keyHash);
+    const mineDev = me ? (row.owner_hash === holder(me.code) || await db.prepare("SELECT 1 FROM devices WHERE key_hash = ? AND code = ?").bind(row.owner_hash, me.code).first()) : null;
+    if (row.owner_hash === keyHash || mineDev) return json({ error: "own_nomination" }, 400);
+    // One report per trainer name, or per internet connection for anonymous users,
+    // so one person with several browsers can't hide a post alone
+    const reporter = me ? "t:" + me.code : "ip:" + (await sha256("ip:" + ipOf(request))).slice(0, 32);
+    await db.prepare("INSERT OR IGNORE INTO reports (nom_id, reporter_hash, created) VALUES (?, ?, ?)").bind(m[1], reporter, Date.now()).run();
     return json({ ok: true });
   }
 
   // Who am I (trainer profile tied to this phone key)
   if (path === "/api/me") {
-    const t = await db.prepare("SELECT name, code FROM trainers WHERE key_hash = ?").bind(keyHash).first();
+    const t = await trainerOf(db, keyHash);
+    if (t) {
+      const lbl = deviceLabel(body.device);
+      await db.prepare("UPDATE devices SET last_seen = ?, label = COALESCE(?, label) WHERE key_hash = ?").bind(Date.now(), lbl, keyHash).run();
+    }
     return json({ trainer: t ? { name: t.name, code: t.code, codeEnd: t.code.slice(-4) } : null });
   }
 
@@ -225,7 +274,7 @@ export async function handleLibrary(request, env, url, json, originOk) {
     const code = cleanCode(body.code);
     if (!/^[A-Za-z0-9_]{2,15}$/.test(name)) return json({ error: "bad_name" }, 400);
     if (!/^\d{12}$/.test(code)) return json({ error: "bad_code" }, 400);
-    const already = await db.prepare("SELECT code FROM trainers WHERE key_hash = ?").bind(keyHash).first();
+    const already = await trainerOf(db, keyHash);
     if (already) return json({ error: "already_registered" }, 409);
     const byCode = await db.prepare("SELECT 1 FROM trainers WHERE code = ?").bind(code).first();
     if (byCode) return json({ error: "code_taken" }, 409);
@@ -233,8 +282,13 @@ export async function handleLibrary(request, env, url, json, originOk) {
     if (byName) return json({ error: "name_taken" }, 409);
     const recovery = randomToken(10);
     try {
-      await db.prepare("INSERT INTO trainers (code, name, key_hash, recovery_hash, created) VALUES (?, ?, ?, ?, ?)")
-        .bind(code, name, keyHash, await sha256("r:" + code + ":" + recovery), Date.now()).run();
+      const now = Date.now();
+      await db.batch([
+        db.prepare("INSERT INTO trainers (code, name, key_hash, recovery_hash, created) VALUES (?, ?, ?, ?, ?)")
+          .bind(code, name, keyHash, await sha256("r:" + code + ":" + recovery), now),
+        db.prepare("INSERT OR REPLACE INTO devices (key_hash, code, label, created, last_seen) VALUES (?, ?, ?, ?, ?)")
+          .bind(keyHash, code, deviceLabel(body.device), now, now),
+      ]);
     } catch {
       return json({ error: "name_taken" }, 409);
     }
@@ -245,7 +299,7 @@ export async function handleLibrary(request, env, url, json, originOk) {
 
   // Change trainer name and/or trainer code (new code = new recovery code)
   if (path === "/api/trainer/update") {
-    const t = await db.prepare("SELECT code, name FROM trainers WHERE key_hash = ?").bind(keyHash).first();
+    const t = await trainerOf(db, keyHash);
     if (!t) return json({ error: "not_registered" }, 404);
     const name = body.name == null || body.name === "" ? t.name : clip(body.name, LIMITS.name);
     const code = body.code == null || cleanCode(body.code) === "" ? t.code : cleanCode(body.code);
@@ -263,6 +317,8 @@ export async function handleLibrary(request, env, url, json, originOk) {
       await db.batch([
         db.prepare("UPDATE trainers SET code = ?, name = ?, recovery_hash = ? WHERE code = ?").bind(code, name, await sha256("r:" + code + ":" + recovery), t.code),
         db.prepare("UPDATE nominations SET trainer_code = ? WHERE trainer_code = ?").bind(code, t.code),
+        db.prepare("UPDATE devices SET code = ? WHERE code = ?").bind(code, t.code),
+        db.prepare("UPDATE nominations SET owner_hash = ? WHERE owner_hash = ?").bind(holder(code), holder(t.code)),
       ]);
     } else {
       try { await db.prepare("UPDATE trainers SET name = ? WHERE code = ?").bind(name, t.code).run(); }
@@ -273,37 +329,79 @@ export async function handleLibrary(request, env, url, json, originOk) {
 
   // Make a new recovery code (the old one stops working)
   if (path === "/api/trainer/recovery") {
-    const t = await db.prepare("SELECT code FROM trainers WHERE key_hash = ?").bind(keyHash).first();
+    const t = await trainerOf(db, keyHash);
     if (!t) return json({ error: "not_registered" }, 404);
     const recovery = randomToken(10);
-    await db.prepare("UPDATE trainers SET recovery_hash = ? WHERE code = ?").bind(await sha256("r:" + t.code + ":" + recovery), t.code).run();
-    return json({ ok: true, recovery });
+    // A new code also signs out every other device (in case the old code leaked); their nominations stay
+    const others = await db.prepare("SELECT COUNT(*) AS c FROM devices WHERE code = ? AND key_hash != ?").bind(t.code, keyHash).first();
+    await db.batch([
+      db.prepare("UPDATE trainers SET recovery_hash = ? WHERE code = ?").bind(await sha256("r:" + t.code + ":" + recovery), t.code),
+      db.prepare("UPDATE nominations SET owner_hash = ? WHERE owner_hash IN (SELECT key_hash FROM devices WHERE code = ? AND key_hash != ?)").bind(holder(t.code), t.code, keyHash),
+      db.prepare("DELETE FROM devices WHERE code = ? AND key_hash != ?").bind(t.code, keyHash),
+    ]);
+    return json({ ok: true, recovery, signedOut: others?.c || 0 });
   }
 
   // Remove the trainer name: shared nominations stay, shown as anonymous
   if (path === "/api/trainer/remove") {
-    const t = await db.prepare("SELECT code FROM trainers WHERE key_hash = ?").bind(keyHash).first();
+    const t = await trainerOf(db, keyHash);
     if (!t) return json({ ok: true });
     await db.batch([
       db.prepare("UPDATE nominations SET trainer_code = NULL WHERE trainer_code = ?").bind(t.code),
+      db.prepare("UPDATE nominations SET owner_hash = ? WHERE owner_hash = ?").bind(keyHash, holder(t.code)),
+      // Every browser keeps the nominations it saved, now anonymous; they're no longer shared between them
+      db.prepare("DELETE FROM devices WHERE code = ?").bind(t.code),
       db.prepare("DELETE FROM trainers WHERE code = ?").bind(t.code),
     ]);
     return json({ ok: true });
   }
 
-  // Move a trainer profile to this phone with the recovery code
+  // Sign this browser in to a trainer name with the trainer code + recovery code.
+  // Other browsers stay signed in; every signed-in browser sees the same "Mine".
   if (path === "/api/trainer/recover") {
     const code = cleanCode(body.code);
     const recovery = String(body.recovery || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    const t = await db.prepare("SELECT key_hash, recovery_hash, name FROM trainers WHERE code = ?").bind(code).first();
-    if (!t || t.recovery_hash !== (await sha256("r:" + code + ":" + recovery))) return json({ error: "recovery_failed" }, 403);
-    const mine = await db.prepare("SELECT code FROM trainers WHERE key_hash = ?").bind(keyHash).first();
+    const triesKey = `rc:${ipOf(request)}`;
+    const tries = env.RATE_KV ? parseInt((await env.RATE_KV.get(triesKey)) || "0", 10) : 0;
+    if (tries >= RECOVER_TRIES) return json({ error: "too_many_recover" }, 429);
+    const t = await db.prepare("SELECT recovery_hash, name FROM trainers WHERE code = ?").bind(code).first();
+    if (!t || t.recovery_hash !== (await sha256("r:" + code + ":" + recovery))) {
+      if (env.RATE_KV) await env.RATE_KV.put(triesKey, String(tries + 1), { expirationTtl: 3600 });
+      return json({ error: "recovery_failed" }, 403);
+    }
+    const mine = await trainerOf(db, keyHash);
     if (mine && mine.code !== code) return json({ error: "already_registered" }, 409);
-    await db.batch([
-      db.prepare("UPDATE nominations SET owner_hash = ? WHERE owner_hash = ?").bind(keyHash, t.key_hash),
-      db.prepare("UPDATE trainers SET key_hash = ? WHERE code = ?").bind(keyHash, code),
-    ]);
+    if (!mine) {
+      const n = await db.prepare("SELECT COUNT(*) AS c FROM devices WHERE code = ?").bind(code).first();
+      if ((n?.c || 0) >= MAX_DEVICES) return json({ error: "too_many_devices" }, 409);
+      const now = Date.now();
+      await db.prepare("INSERT OR REPLACE INTO devices (key_hash, code, label, created, last_seen) VALUES (?, ?, ?, ?, ?)")
+        .bind(keyHash, code, deviceLabel(body.device), now, now).run();
+    }
     return json({ ok: true, name: t.name, codeEnd: code.slice(-4) });
+  }
+
+  // Browsers signed in to my trainer name
+  if (path === "/api/devices") {
+    const t = await trainerOf(db, keyHash);
+    if (!t) return json({ error: "not_registered" }, 404);
+    const { results } = await db.prepare("SELECT key_hash, label, created, last_seen FROM devices WHERE code = ? ORDER BY COALESCE(last_seen, created) DESC").bind(t.code).all();
+    return json({ items: results.map((d) => ({ id: deviceId(d.key_hash), label: d.label, created: d.created, lastSeen: d.last_seen, current: d.key_hash === keyHash })) });
+  }
+
+  // Sign a browser out (this one or another of mine). Its saved nominations stay with the trainer.
+  if (path === "/api/devices/signout") {
+    const t = await trainerOf(db, keyHash);
+    if (!t) return json({ error: "not_registered" }, 404);
+    const { results } = await db.prepare("SELECT key_hash FROM devices WHERE code = ?").bind(t.code).all();
+    const target = results.find((d) => deviceId(d.key_hash) === String(body.id || ""));
+    if (!target) return json({ error: "not_found" }, 404);
+    // Its nominations stay with the trainer, so they show again wherever the name is signed in
+    await db.batch([
+      db.prepare("UPDATE nominations SET owner_hash = ? WHERE owner_hash = ?").bind(holder(t.code), target.key_hash),
+      db.prepare("DELETE FROM devices WHERE key_hash = ?").bind(target.key_hash),
+    ]);
+    return json({ ok: true, self: target.key_hash === keyHash });
   }
 
   // Save a checked nomination (private until decided)
@@ -320,7 +418,7 @@ export async function handleLibrary(request, env, url, json, originOk) {
     let img, thumb;
     try { img = b64ToBytes(body.image); thumb = b64ToBytes(body.thumb); } catch { return json({ error: "bad_image" }, 400); }
     if (!isJpeg(img) || img.length > MAX_IMG_BYTES || !isJpeg(thumb) || thumb.length > MAX_THUMB_BYTES) return json({ error: "bad_image" }, 400);
-    const t = await db.prepare("SELECT code FROM trainers WHERE key_hash = ?").bind(keyHash).first();
+    const t = await trainerOf(db, keyHash);
     const asTrainer = body.anonymous ? null : t ? t.code : null;
     const checks = Array.isArray(d.checks) ? d.checks.slice(0, 8).map((c) => ({ item: clip(c.item, 80), status: ["pass", "warn", "fail"].includes(c.status) ? c.status : "warn", note: clip(c.note, 200) })) : [];
     const issues = Array.isArray(d.issues) ? d.issues.slice(0, 8).map((x) => clip(x, 200)) : [];
@@ -335,12 +433,15 @@ export async function handleLibrary(request, env, url, json, originOk) {
   }
 
   // One of my nominations, any status (owner only)
+  const meT = await trainerOf(db, keyHash);
+  const own = ownedBy(meT, keyHash, "n.owner_hash");
+  const ownPlain = ownedBy(meT, keyHash);
   let mm = path.match(/^\/api\/mine\/([a-f0-9-]{36})$/);
   if (mm) {
     const row = await db.prepare(`SELECT n.id, n.title, n.description, n.supporting, n.object_guess, n.rating, n.checks, n.issues,
         n.status, n.reason, n.created, n.decided, n.trainer_code IS NULL AS anonymous, t.name AS trainer
       FROM nominations n LEFT JOIN trainers t ON t.code = n.trainer_code
-      WHERE n.id = ? AND n.owner_hash = ?`).bind(mm[1], keyHash).first();
+      WHERE n.id = ? AND ${own[0]}`).bind(mm[1], ...own[1]).first();
     if (!row) return json({ error: "not_found" }, 404);
     return json(parseRow(row));
   }
@@ -348,7 +449,7 @@ export async function handleLibrary(request, env, url, json, originOk) {
   // My nominations (all statuses)
   if (path === "/api/mine") {
     const { results } = await db.prepare(`SELECT id, title, rating, status, reason, created, decided, trainer_code IS NULL AS anonymous
-      FROM nominations WHERE owner_hash = ? ORDER BY created DESC LIMIT 100`).bind(keyHash).all();
+      FROM nominations WHERE ${ownPlain[0]} ORDER BY created DESC LIMIT 100`).bind(...ownPlain[1]).all();
     return json({ items: results });
   }
 
@@ -357,7 +458,8 @@ export async function handleLibrary(request, env, url, json, originOk) {
   if (m) {
     const row = await db.prepare("SELECT owner_hash FROM nominations WHERE id = ?").bind(m[1]).first();
     if (!row) return json({ error: "not_found" }, 404);
-    if (row.owner_hash !== keyHash) return json({ error: "not_owner" }, 403);
+    const okOwner = await db.prepare(`SELECT 1 FROM nominations WHERE id = ? AND ${ownPlain[0]}`).bind(m[1], ...ownPlain[1]).first();
+    if (!okOwner) return json({ error: "not_owner" }, 403);
     if (m[2] === "delete") {
       await db.batch([
         db.prepare("DELETE FROM nominations WHERE id = ?").bind(m[1]),

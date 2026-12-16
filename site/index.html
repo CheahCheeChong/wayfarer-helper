@@ -187,6 +187,11 @@
   .review b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .review small { color: var(--muted); }
   .review .flag { color: var(--bad); font-weight: 600; }
+  .badge-n { flex: none; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--red); color: #fff; font-size: .8125rem; font-weight: 700; display: inline-grid; place-items: center; margin-left: auto; }
+  .review .devicon { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--ground, #E8EFF6); color: var(--ink); }
+  .review small.here { color: var(--ok); font-weight: 600; }
+  .review .mini { flex: none; padding: 4px 14px; }
+  .review .mini.armed { border-color: var(--bad); color: var(--bad); }
   .mini.bad { border-color: var(--bad); color: var(--bad); }
   .mpanel { margin-top: 12px; padding-top: 4px; }
   .mpanel .field { padding: 8px 0 0; }
@@ -758,7 +763,7 @@
         <ul class="rows" id="rowsKnown">
           <li><button type="button" class="rowbtn" data-go="edit"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg><span class="lbl" data-t="mEdit"></span><svg class="icon chev" aria-hidden="true"><use href="#i-right"/></svg></button></li>
           <li><button type="button" class="rowbtn" data-go="recovery"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg><span class="lbl" data-t="mRecovery"></span><svg class="icon chev" aria-hidden="true"><use href="#i-right"/></svg></button></li>
-          <li><button type="button" class="rowbtn" data-go="switch"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg><span class="lbl" data-t="mSwitch"></span><svg class="icon chev" aria-hidden="true"><use href="#i-right"/></svg></button></li>
+          <li><button type="button" class="rowbtn" data-go="devices"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span class="lbl" data-t="mSwitch"></span><svg class="icon chev" aria-hidden="true"><use href="#i-right"/></svg></button></li>
           <li><button type="button" class="rowbtn danger" data-go="remove"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span class="lbl" data-t="mRemove"></span><svg class="icon chev" aria-hidden="true"><use href="#i-right"/></svg></button></li>
         </ul>
       </div>
@@ -772,7 +777,7 @@
             <span><b data-t="adminCardTitle"></b><p data-t="adminCardNote"></p></span>
           </div>
           <ul class="rows">
-            <li><button type="button" class="rowbtn" data-go="adminReview"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl" data-t="adminReview"></span><svg class="icon chev" aria-hidden="true"><use href="#i-right"/></svg></button></li>
+            <li><button type="button" class="rowbtn" data-go="adminReview"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span class="lbl" data-t="adminReview"></span><span class="badge-n" id="reviewBadge" hidden></span><svg class="icon chev" aria-hidden="true"><use href="#i-right"/></svg></button></li>
             <li><button type="button" class="rowbtn" data-go="adminReset"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg><span class="lbl" data-t="adminReset"></span><svg class="icon chev" aria-hidden="true"><use href="#i-right"/></svg></button></li>
             <li><button type="button" class="rowbtn" id="adminLeave"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span class="lbl" data-t="leaveAdmin"></span></button></li>
           </ul>
@@ -946,6 +951,12 @@
       </div>
     </div>
 
+    <div id="sp-devices" hidden>
+      <p class="sub-intro" data-t="devicesIntro"></p>
+      <ul class="review" id="devList"></ul>
+      <p class="status" id="devMsg" role="status" aria-live="polite"></p>
+    </div>
+
     <div id="sp-switch" hidden>
       <p class="sub-intro" data-t="switchNote"></p>
       <div class="sub-card"><button type="button" class="btn btn-danger" id="mSwitchGo" data-t="signOut"></button></div>
@@ -988,7 +999,7 @@
 </section>
 
 <script>
-const APP_VERSION = "2026-12-16.13";
+const APP_VERSION = "2026-12-16.15";
 // API location. Leave empty when the Worker serves this page (the default setup).
 const WORKER_URL = "";
 
@@ -1071,11 +1082,11 @@ const T = {
     youAre: "Posting as",
     codeEnding: "code ending",
     recoveryHead: "Your recovery code",
-    recoveryNote: "Save it somewhere safe. It's the only way to use your trainer name on a new phone, and it won't be shown again. If you change your trainer code in the game later, keep using this one here.",
+    recoveryNote: "Save it somewhere safe. It's how you sign in on another phone or browser, and it won't be shown again. If you change your trainer code in the game later, keep using this one here.",
     copyCode: "Copy recovery code",
-    recoverLink: "Moving to a new phone?",
+    recoverLink: "Use on another device",
     recoveryCode: "Recovery code",
-    recoverBtn: "Move my trainer name here",
+    recoverBtn: "Sign in on this device",
     adminHead: "Admin",
     adminKey: "Admin key",
     adminOn: "Admin mode on. Delete buttons appear on Library posts.",
@@ -1097,7 +1108,7 @@ const T = {
     tNameExact: "Trainer name, exactly as in the game",
     paste: "Paste",
     setup3: "Save your recovery code",
-    setup3n: "It appears after you save. You'll need it to use your name on a new phone.",
+    setup3n: "It appears after you save. You'll need it to sign in on another phone or browser.",
     stayAnon: "Stay anonymous for now",
     anonShort: "You're posting anonymously.",
     addTrainer: "Add your trainer name",
@@ -1113,14 +1124,21 @@ const T = {
     shareText: "A Wayfarer nomination from our community",
     adminReview: "Review public nominations",
     adminReviewNote: "Reported ones come first. 3 reports from different phones hide a nomination until you keep or delete it.",
-    reportsN: "{n} reports",
+    reportsN: "Reports: {n}",
     hiddenTag: "Hidden",
     keep: "Keep",
     kept: "Kept",
     nothingToReview: "No public nominations yet.",
     mEdit: "Edit name or code",
     mRecovery: "New recovery code",
-    mSwitch: "Switch trainer",
+    mSwitch: "Your devices",
+    devicesIntro: "Devices signed in to your trainer name. They all see the same nominations. Sign out one you no longer use, such as a lost phone.",
+    thisDevice: "This device",
+    activeOn: "Last used {d}",
+    signOutDev: "Sign out",
+    signOutConfirm: "Tap again",
+    unknownDevice: "Phone or browser",
+    signedOutHere: "Signed out on this device.",
     mRemove: "Remove trainer name",
     newCode: "New trainer code",
     newCodeHint: "(leave empty to keep it)",
@@ -1128,7 +1146,7 @@ const T = {
     updated: "Updated",
     switchNote: "This signs out on this phone. To come back, use “Moving to a new phone?” with your trainer code and recovery code. Your nominations stay with your trainer name. Make sure you have your recovery code first.",
     signOut: "Sign out on this phone",
-    removeNote: "Your trainer name is deleted. Nominations you shared stay in the Library but show as Anonymous. You can still manage them from this phone.",
+    removeNote: "Your trainer name is deleted and every device signs out. Nominations you shared stay in the Library but show as Anonymous. Each device can still manage the ones saved on it.",
     newRecoveryNote: "Your old recovery code no longer works.",
     removed: "Trainer name removed. You're anonymous now.",
     settings: "Settings",
@@ -1146,13 +1164,14 @@ const T = {
     adminResetNote: "First ask them to show their trainer profile in the game. Check the name and the last 4 digits of their trainer code against what you see here.",
     makeCode: "Make a new recovery code",
     resetFor: "New recovery code for",
-    resetHandover: "Give this code to the trainer. On their phone: Settings → “Moving to a new phone?” → their trainer code + this code. Their old recovery code no longer works.",
+    resetHandover: "Give this code to the trainer. On their phone: Settings → “Use on another device” → their trainer code + this code. Their old recovery code no longer works, and all their devices are signed out.",
     leaveAdmin: "Leave admin mode",
-    recoveryIntro: "Lost your recovery code? Make a new one here. The old one stops working right away.",
+    recoveryIntro: "Lost your recovery code, or think someone else has it? Make a new one here. The old one stops working right away, and your other devices are signed out. Sign them in again with the new code.",
+    othersSignedOut: "Your other devices ({n}) were signed out.",
     editIntro: "Change your name, or enter your new trainer code if you changed it in the game.",
     adminResetShort: "Reset recovery code",
     trainerCodeLbl: "Trainer code",
-    recoverIntro: "Enter your trainer code and the recovery code you saved. Your trainer name and nominations move to this phone.",
+    recoverIntro: "Enter your trainer code and recovery code. This device signs in to your trainer name. Your other devices stay signed in, and they all share the same nominations.",
     mineOnly: "Show only mine",
     noMatch: "Nothing matches. Try another word or filter.",
     g1: "Open Pokémon GO and tap your avatar at the bottom-left of the map.",
@@ -1183,7 +1202,7 @@ const T = {
     errors: {
       trainer_not_found: "No trainer with that name.",
       not_admin: "Admin key not accepted. Sign in again.",
-      not_registered: "This phone has no trainer name.",
+      not_registered: "This device has no trainer name.",
       name_taken: "That trainer name is taken.",
       code_taken: "That trainer code is already registered. If it's yours, use your recovery code.",
       bad_name: "Use 2–15 letters or numbers, no spaces.",
@@ -1191,7 +1210,9 @@ const T = {
       recovery_failed: "Trainer code and recovery code don't match.",
       save_limit: "You've saved 20 today. Try tomorrow.",
       library_not_configured: "The library isn't set up yet.",
-      already_registered: "This phone already has a trainer name.",
+      already_registered: "This device already has a trainer name. Sign it out in Your devices first.",
+      too_many_devices: "This trainer name is signed in on 10 devices. Sign one out first.",
+      too_many_recover: "Too many wrong codes. Try again in an hour.",
       daily_limit: "You've used today's checks. Try tomorrow, or use your own AI app.",
       ai_quota: "Today's free AI quota is used up. Try later, or use your own AI app.",
       ai_busy: "Google's AI is busy right now. Try again in a minute.",
@@ -1282,11 +1303,11 @@ const T = {
     youAre: "Menyiar sebagai",
     codeEnding: "kod berakhir",
     recoveryHead: "Kod pemulihan anda",
-    recoveryNote: "Simpan di tempat selamat. Ini satu-satunya cara guna nama jurulatih anda pada telefon baharu, dan ia tidak akan dipaparkan lagi. Jika anda tukar kod jurulatih dalam permainan nanti, terus guna kod ini di sini.",
+    recoveryNote: "Simpan di tempat selamat. Inilah cara anda log masuk pada telefon atau pelayar lain, dan ia tidak akan dipaparkan lagi. Jika anda tukar kod jurulatih dalam permainan nanti, terus guna kod ini di sini.",
     copyCode: "Salin kod pemulihan",
-    recoverLink: "Tukar telefon baharu?",
+    recoverLink: "Guna pada peranti lain",
     recoveryCode: "Kod pemulihan",
-    recoverBtn: "Pindahkan nama jurulatih ke sini",
+    recoverBtn: "Log masuk pada peranti ini",
     adminHead: "Admin",
     adminKey: "Kunci admin",
     adminOn: "Mod admin aktif. Butang padam muncul pada siaran Pustaka.",
@@ -1308,7 +1329,7 @@ const T = {
     tNameExact: "Nama jurulatih, sama seperti dalam permainan",
     paste: "Tampal",
     setup3: "Simpan kod pemulihan",
-    setup3n: "Ia muncul selepas anda simpan. Anda perlukannya untuk guna nama anda pada telefon baharu.",
+    setup3n: "Ia muncul selepas anda simpan. Anda perlukannya untuk log masuk pada telefon atau pelayar lain.",
     stayAnon: "Kekal tanpa nama buat masa ini",
     anonShort: "Anda menyiar tanpa nama.",
     addTrainer: "Tambah nama jurulatih",
@@ -1324,14 +1345,21 @@ const T = {
     shareText: "Pencalonan Wayfarer daripada komuniti kami",
     adminReview: "Semak pencalonan awam",
     adminReviewNote: "Yang dilaporkan dipaparkan dahulu. 3 laporan daripada telefon berbeza menyembunyikan pencalonan sehingga anda simpan atau padam.",
-    reportsN: "{n} laporan",
+    reportsN: "Laporan: {n}",
     hiddenTag: "Tersembunyi",
     keep: "Kekalkan",
     kept: "Dikekalkan",
     nothingToReview: "Belum ada pencalonan awam.",
     mEdit: "Ubah nama atau kod",
     mRecovery: "Kod pemulihan baharu",
-    mSwitch: "Tukar jurulatih",
+    mSwitch: "Peranti anda",
+    devicesIntro: "Peranti yang log masuk ke nama jurulatih anda. Semuanya melihat pencalonan yang sama. Log keluar peranti yang tidak digunakan lagi, contohnya telefon yang hilang.",
+    thisDevice: "Peranti ini",
+    activeOn: "Terakhir guna {d}",
+    signOutDev: "Log keluar",
+    signOutConfirm: "Tekan lagi",
+    unknownDevice: "Telefon atau pelayar",
+    signedOutHere: "Telah log keluar pada peranti ini.",
     mRemove: "Buang nama jurulatih",
     newCode: "Kod jurulatih baharu",
     newCodeHint: "(biarkan kosong untuk kekal)",
@@ -1339,7 +1367,7 @@ const T = {
     updated: "Dikemas kini",
     switchNote: "Ini akan log keluar pada telefon ini. Untuk kembali, guna “Tukar telefon baharu?” dengan kod jurulatih dan kod pemulihan. Pencalonan anda kekal dengan nama jurulatih anda. Pastikan anda ada kod pemulihan dahulu.",
     signOut: "Log keluar pada telefon ini",
-    removeNote: "Nama jurulatih anda akan dipadam. Pencalonan yang dikongsi kekal dalam Pustaka tetapi dipaparkan sebagai Tanpa nama. Anda masih boleh mengurusnya dari telefon ini.",
+    removeNote: "Nama jurulatih anda dipadam dan semua peranti dilog keluar. Pencalonan yang dikongsi kekal dalam Pustaka tetapi dipaparkan sebagai Tanpa nama. Setiap peranti masih boleh mengurus yang disimpan padanya.",
     newRecoveryNote: "Kod pemulihan lama tidak lagi berfungsi.",
     removed: "Nama jurulatih dibuang. Anda kini tanpa nama.",
     settings: "Tetapan",
@@ -1357,13 +1385,14 @@ const T = {
     adminResetNote: "Mula-mula minta mereka tunjuk profil jurulatih dalam permainan. Semak nama dan 4 digit terakhir kod jurulatih mereka dengan yang dipaparkan di sini.",
     makeCode: "Jana kod pemulihan baharu",
     resetFor: "Kod pemulihan baharu untuk",
-    resetHandover: "Beri kod ini kepada jurulatih. Pada telefon mereka: Tetapan → “Tukar telefon baharu?” → kod jurulatih + kod ini. Kod pemulihan lama tidak lagi berfungsi.",
+    resetHandover: "Beri kod ini kepada jurulatih. Pada telefon mereka: Tetapan → “Guna pada peranti lain” → kod jurulatih + kod ini. Kod pemulihan lama tidak lagi berfungsi, dan semua peranti mereka dilog keluar.",
     leaveAdmin: "Keluar mod admin",
-    recoveryIntro: "Hilang kod pemulihan? Jana yang baharu di sini. Kod lama terus tidak berfungsi.",
+    recoveryIntro: "Hilang kod pemulihan, atau rasa orang lain tahu? Jana yang baharu di sini. Kod lama terus tidak berfungsi, dan peranti lain anda dilog keluar. Log masuk semula dengan kod baharu.",
+    othersSignedOut: "Peranti lain anda ({n}) telah dilog keluar.",
     editIntro: "Tukar nama anda, atau masukkan kod jurulatih baharu jika anda menukarnya dalam permainan.",
     adminResetShort: "Set semula kod",
     trainerCodeLbl: "Kod jurulatih",
-    recoverIntro: "Masukkan kod jurulatih dan kod pemulihan yang anda simpan. Nama jurulatih dan pencalonan anda akan dipindahkan ke telefon ini.",
+    recoverIntro: "Masukkan kod jurulatih dan kod pemulihan anda. Peranti ini log masuk ke nama jurulatih anda. Peranti lain kekal log masuk, dan semuanya berkongsi pencalonan yang sama.",
     mineOnly: "Tunjuk milik saya sahaja",
     noMatch: "Tiada yang sepadan. Cuba perkataan atau penapis lain.",
     g1: "Buka Pokémon GO dan ketik avatar anda di kiri bawah peta.",
@@ -1394,7 +1423,7 @@ const T = {
     errors: {
       trainer_not_found: "Tiada jurulatih dengan nama itu.",
       not_admin: "Kunci admin tidak diterima. Log masuk semula.",
-      not_registered: "Telefon ini tiada nama jurulatih.",
+      not_registered: "Peranti ini tiada nama jurulatih.",
       name_taken: "Nama jurulatih itu sudah digunakan.",
       code_taken: "Kod jurulatih itu sudah didaftarkan. Jika ia milik anda, guna kod pemulihan.",
       bad_name: "Guna 2–15 huruf atau nombor, tanpa ruang.",
@@ -1402,7 +1431,9 @@ const T = {
       recovery_failed: "Kod jurulatih dan kod pemulihan tidak sepadan.",
       save_limit: "Anda telah simpan 20 hari ini. Cuba esok.",
       library_not_configured: "Pustaka belum disediakan.",
-      already_registered: "Telefon ini sudah ada nama jurulatih.",
+      already_registered: "Peranti ini sudah ada nama jurulatih. Log keluar dahulu di Peranti anda.",
+      too_many_devices: "Nama jurulatih ini log masuk pada 10 peranti. Log keluar satu dahulu.",
+      too_many_recover: "Terlalu banyak kod yang salah. Cuba lagi selepas sejam.",
       daily_limit: "Semakan hari ini sudah habis. Cuba esok, atau guna aplikasi AI anda sendiri.",
       ai_quota: "Kuota AI percuma hari ini sudah habis. Cuba nanti, atau guna aplikasi AI anda sendiri.",
       ai_busy: "AI Google sedang sibuk. Cuba lagi sebentar lagi.",
@@ -1493,11 +1524,11 @@ const T = {
     youAre: "发布身份",
     codeEnding: "代码末四位",
     recoveryHead: "你的恢复码",
-    recoveryNote: "请妥善保存。这是在新手机上使用你的训练师名称的唯一方式，之后不会再显示。如果以后在游戏中更换了训练师代码，在这里仍使用这个代码。",
+    recoveryNote: "请妥善保存。在其他手机或浏览器上登录时需要它，之后不会再显示。如果以后在游戏中更换了训练师代码，在这里仍使用这个代码。",
     copyCode: "复制恢复码",
-    recoverLink: "换了新手机？",
+    recoverLink: "在其他设备上使用",
     recoveryCode: "恢复码",
-    recoverBtn: "把我的训练师名称转到这里",
+    recoverBtn: "在这台设备上登录",
     adminHead: "管理员",
     adminKey: "管理员密钥",
     adminOn: "管理员模式已开启，资料库帖子会显示删除按钮。",
@@ -1519,7 +1550,7 @@ const T = {
     tNameExact: "训练师名称，与游戏中完全一致",
     paste: "粘贴",
     setup3: "保存你的恢复码",
-    setup3n: "保存后会显示。在新手机上使用你的名称时需要它。",
+    setup3n: "保存后会显示。在其他手机或浏览器上登录时需要它。",
     stayAnon: "暂时保持匿名",
     anonShort: "你目前匿名发布。",
     addTrainer: "添加训练师名称",
@@ -1542,7 +1573,14 @@ const T = {
     nothingToReview: "还没有公开的提名。",
     mEdit: "修改名称或代码",
     mRecovery: "生成新恢复码",
-    mSwitch: "切换训练师",
+    mSwitch: "你的设备",
+    devicesIntro: "已登录你的训练师名称的设备。它们看到相同的提名。不再使用的设备（例如丢失的手机）可以在这里退出。",
+    thisDevice: "这台设备",
+    activeOn: "最后使用 {d}",
+    signOutDev: "退出",
+    signOutConfirm: "再点一次",
+    unknownDevice: "手机或浏览器",
+    signedOutHere: "已在这台设备上退出。",
     mRemove: "删除训练师名称",
     newCode: "新的训练师代码",
     newCodeHint: "（留空则保持不变）",
@@ -1550,7 +1588,7 @@ const T = {
     updated: "已更新",
     switchNote: "这会在这部手机上退出。要回来，请用“换了新手机？”输入训练师代码和恢复码。你的提名会保留在你的训练师名称下。请先确认你有恢复码。",
     signOut: "在这部手机上退出",
-    removeNote: "你的训练师名称将被删除。已分享的提名仍会留在资料库，但显示为匿名。你仍可在这部手机上管理它们。",
+    removeNote: "你的训练师名称将被删除，所有设备都会退出。已分享的提名仍会留在资料库，但显示为匿名。每台设备仍可管理在它上面保存的提名。",
     newRecoveryNote: "旧的恢复码已失效。",
     removed: "训练师名称已删除，你现在是匿名。",
     settings: "设置",
@@ -1568,13 +1606,14 @@ const T = {
     adminResetNote: "先请对方在游戏中出示训练师资料，核对名称和训练师代码最后 4 位是否与这里显示的一致。",
     makeCode: "生成新恢复码",
     resetFor: "新恢复码给",
-    resetHandover: "把这个恢复码交给训练师。在他们的手机上：“设置” → “换了新手机？” → 输入训练师代码和这个恢复码。旧恢复码已失效。",
+    resetHandover: "把这个恢复码交给训练师。在他们的手机上：“设置” → “在其他设备上使用” → 输入训练师代码和这个恢复码。旧恢复码已失效，他们的所有设备也已退出。",
     leaveAdmin: "退出管理员模式",
-    recoveryIntro: "丢了恢复码？在这里生成新的，旧的会立即失效。",
+    recoveryIntro: "丢了恢复码，或担心别人知道了？在这里生成新的。旧的会立即失效，你的其他设备也会退出，用新的恢复码重新登录即可。",
+    othersSignedOut: "你的其他设备（{n} 台）已退出。",
     editIntro: "修改名称；如果在游戏中更换了训练师代码，请输入新代码。",
     adminResetShort: "重置恢复码",
     trainerCodeLbl: "训练师代码",
-    recoverIntro: "输入你的训练师代码和保存的恢复码。你的训练师名称和提名会转到这部手机。",
+    recoverIntro: "输入你的训练师代码和恢复码，这台设备就会登录你的训练师名称。其他设备保持登录，所有设备共享同样的提名。",
     mineOnly: "只看我的",
     noMatch: "没有匹配的结果，换个词或筛选试试。",
     g1: "打开 Pokémon GO，点击地图左下角的头像。",
@@ -1605,7 +1644,7 @@ const T = {
     errors: {
       trainer_not_found: "找不到该名称的训练师。",
       not_admin: "管理员密钥无效，请重新登录。",
-      not_registered: "这部手机没有训练师名称。",
+      not_registered: "这台设备没有训练师名称。",
       name_taken: "该训练师名称已被使用。",
       code_taken: "该训练师代码已注册。如果是你的，请使用恢复码。",
       bad_name: "请使用 2–15 个字母或数字，不含空格。",
@@ -1613,7 +1652,9 @@ const T = {
       recovery_failed: "训练师代码与恢复码不匹配。",
       save_limit: "你今天已保存 20 个，明天再试。",
       library_not_configured: "资料库尚未设置。",
-      already_registered: "这部手机已有训练师名称。",
+      already_registered: "这台设备已有训练师名称。请先在“你的设备”中退出。",
+      too_many_devices: "这个训练师名称已在 10 台设备上登录。请先退出一台。",
+      too_many_recover: "错误次数太多，请一小时后再试。",
       daily_limit: "今天的检查次数已用完。明天再试，或改用你自己的 AI 应用。",
       ai_quota: "今天的免费 AI 额度已用完。稍后再试，或改用你自己的 AI 应用。",
       ai_busy: "Google 的 AI 目前繁忙，请稍等一分钟后再试。",
@@ -2116,13 +2157,13 @@ $("dAdminDel").onclick = async () => {
     const r = await fetch(`/api/admin/delete/${detailId}`, { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey }, body: "{}" });
     if (!r.ok) throw new Error();
     delete b.dataset.armed; b.textContent = t("adminDelete");
-    closeDetail(); loadLibrary(true);
+    closeDetail(); loadLibrary(true); checkAdmin();
   } catch { b.textContent = T[lang].errors.default; }
 };
 
 // ---- Mine ----
 async function loadMe() {
-  try { me = (await api("/api/me", {})).trainer; } catch { me = null; }
+  try { me = (await api("/api/me", { device: deviceName() })).trainer; } catch { me = null; }
   paintMineWho();
 }
 function paintMineWho() {
@@ -2194,7 +2235,7 @@ function mineRow(it) {
 $("tRegister").onclick = async () => {
   note("tMsg", "");
   try {
-    const r = await api("/api/trainer", { name: $("tNameIn").value.trim(), code: $("tCodeIn").value });
+    const r = await api("/api/trainer", { name: $("tNameIn").value.trim(), code: $("tCodeIn").value, device: deviceName() });
     $("tForm").hidden = true;
     $("tRecoveryCode").textContent = r.recovery; $("tRecovery").hidden = false;
     setOnboarded(); guideStop();
@@ -2208,11 +2249,55 @@ $("tRecoveryCopy").onclick = () => copyText($("tRecoveryCode").textContent, $("t
 $("tRecover").onclick = async () => {
   note("rcMsg", "");
   try {
-    await api("/api/trainer/recover", { code: $("tRcCode").value, recovery: $("tRcKey").value });
+    await api("/api/trainer/recover", { code: $("tRcCode").value, recovery: $("tRcKey").value, device: deviceName() });
     await loadMe(); go(null);
     if (mineOn) loadMine();
   } catch (e) { note("rcMsg", errText(e), true); }
 };
+
+// ---- Devices signed in to my trainer name ----
+// A readable name for this browser, e.g. "Safari on iPhone" or "Home Screen app on iPhone"
+function deviceName() {
+  const ua = navigator.userAgent || "";
+  const os = /iPad|Macintosh.*Mobile/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "iPad"
+    : /iPhone/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "";
+  const app = (navigator.standalone || matchMedia("(display-mode: standalone)").matches) ? "Home Screen app"
+    : /SamsungBrowser/.test(ua) ? "Samsung Internet" : /EdgA?\//.test(ua) ? "Edge" : /FxiOS|Firefox/.test(ua) ? "Firefox"
+    : /CriOS|Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "Browser";
+  return os ? `${app} on ${os}` : app;
+}
+async function loadDevices() {
+  const ul = $("devList"); ul.replaceChildren(); note("devMsg", t("loading"));
+  try {
+    const { items } = await api("/api/devices", {});
+    note("devMsg", "");
+    items.forEach(d => {
+      const li = el("li");
+      const ic = el("span", "devicon"); ic.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>'; li.appendChild(ic);
+      const m = el("span", "meta"); m.style.flex = "1";
+      m.appendChild(el("b", null, d.label || t("unknownDevice")));
+      const when = d.lastSeen || d.created;
+      m.appendChild(el("small", d.current ? "here" : null, d.current ? t("thisDevice") : t("activeOn").replace("{d}", fmtDate(when))));
+      li.appendChild(m);
+      const b = el("button", "mini", t("signOutDev")); b.type = "button";
+      b.onclick = async () => {
+        if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = t("signOutConfirm"); b.classList.add("armed"); setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = t("signOutDev"); b.classList.remove("armed"); } }, 4000); return; }
+        delete b.dataset.armed; b.disabled = true;
+        try {
+          const r = await api("/api/devices/signout", { id: d.id });
+          if (r.self) {
+            me = null; $("tRecovery").hidden = true;
+            store.set("wfAnonChoice", "0");
+            await loadMe(); if (mineOn) loadMine();
+            closeSettings(); setTimeout(showAnonHint, 350);
+          } else { loadDevices(); }
+        } catch (e) { b.disabled = false; b.textContent = t("signOutDev"); b.classList.remove("armed"); note("devMsg", errText(e), true); }
+      };
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  } catch (e) { note("devMsg", errText(e), true); }
+}
 
 // ---- Admin review: reported first, then newest public nominations ----
 async function loadReview() {
@@ -2238,7 +2323,7 @@ async function loadReview() {
         const k = el("button", "mini ok", t("keep")); k.type = "button";
         k.onclick = async () => {
           k.disabled = true;
-          try { await api(`/api/admin/keep/${it.id}`, {}, { "X-Admin-Key": adminKey }); k.textContent = t("kept"); f_clear(m); }
+          try { await api(`/api/admin/keep/${it.id}`, {}, { "X-Admin-Key": adminKey }); k.textContent = t("kept"); f_clear(m); checkAdmin(); }
           catch (e) { k.disabled = false; note("reviewMsg", errText(e), true); }
         };
         li.appendChild(k);
@@ -2255,7 +2340,17 @@ async function checkAdmin() {
   try {
     const r = await fetch("/api/admin/check", { method: "POST", headers: { "Content-Type": "application/json", "X-Admin-Key": adminKey }, body: "{}" });
     isAdmin = r.ok;
-  } catch { isAdmin = false; }
+    adminPending = r.ok ? ((await r.json().catch(() => ({}))).pending || 0) : 0;
+  } catch { isAdmin = false; adminPending = 0; }
+  paintAdminDot();
+}
+// Red dot on the gear (and a count on "Review posts") when reports are waiting for the admin
+let adminPending = 0;
+function paintAdminDot() {
+  const on = isAdmin && adminPending > 0;
+  $("fabDot").hidden = !on;
+  document.querySelector(".fab").setAttribute("aria-label", on ? `${t("settings")} (${t("reportsN").replace("{n}", adminPending)})` : t("settings"));
+  const badge = $("reviewBadge"); if (badge) { badge.hidden = !on; badge.textContent = adminPending; }
 }
 
 
@@ -2289,10 +2384,10 @@ $("tCodeIn").addEventListener("blur", e => {
 
 
 // ---- Settings page ----
-const SUBS = ["setup", "recover", "edit", "recovery", "switch", "remove", "adminLogin", "adminReset", "adminReview"];
+const SUBS = ["setup", "recover", "edit", "recovery", "switch", "remove", "adminLogin", "adminReset", "adminReview", "devices"];
 let spSub = null, spScroll = 0;
 function titleFor(sub) {
-  return { setup: "addTrainer", recover: "recoverLink", edit: "mEdit", recovery: "mRecovery", switch: "mSwitch", remove: "mRemove", adminLogin: "adminSignIn", adminReset: "adminResetShort", adminReview: "adminReviewShort" }[sub] || "settings";
+  return { setup: "addTrainer", recover: "recoverLink", edit: "mEdit", recovery: "mRecovery", switch: "mSwitch", remove: "mRemove", adminLogin: "adminSignIn", adminReset: "adminResetShort", adminReview: "adminReviewShort", devices: "mSwitch" }[sub] || "settings";
 }
 function recoveryBlock(container, code, whoLine, note2) {
   container.replaceChildren();
@@ -2317,7 +2412,7 @@ function renderSettings() {
   else { av.className = "avatar anon"; av.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>'; $("spName").textContent = t("anonymous"); $("spSub").textContent = t("anonShort"); }
   $("rowsAnon").hidden = !!me; $("rowsKnown").hidden = !me;
   $("adminOnBox").hidden = !isAdmin; $("adminOffBox").hidden = isAdmin;
-  $("fabDot").hidden = !isAdmin;
+  paintAdminDot();
 }
 function go(sub) {
   spSub = sub;
@@ -2329,6 +2424,7 @@ function go(sub) {
   if (sub === "adminLogin") $("adminKeyIn").value = "";
   if (sub === "adminReset") $("resetName").value = "";
   if (sub === "adminReview") loadReview();
+  if (sub === "devices") loadDevices();
   if (sub === "setup") { $("tForm").hidden = false; $("tRecovery").hidden = true; $("welcomeDone").hidden = true; note("tMsg", ""); $("tNameIn").value = ""; $("tCodeIn").value = ""; }
   $("welcomeHead").hidden = !welcomeMode; $("setupIntroP").hidden = welcomeMode;
   $("anonChoice").hidden = !(welcomeMode && sub === "setup");
@@ -2395,7 +2491,7 @@ $("mRecoveryGo").onclick = async () => {
   try {
     const r = await api("/api/trainer/recovery", {});
     $("mRecoveryGo").hidden = true;
-    recoveryBlock($("recResult"), r.recovery, null, t("newRecoveryNote") + " " + t("recoveryNote"));
+    recoveryBlock($("recResult"), r.recovery, null, t("newRecoveryNote") + (r.signedOut ? " " + t("othersSignedOut").replace("{n}", r.signedOut) : "") + " " + t("recoveryNote"));
   } catch (e) { note("recMsg", errText(e), true); }
 };
 $("mSwitchGo").onclick = async () => {
@@ -2548,7 +2644,7 @@ loadMe().then(() => {
   // Someone opening a shared nomination link sees the nomination first, not the welcome
   if (!choseAnon() && !saidLater() && !sharedId) openSettings("setup", { welcome: true });
 });
-checkAdmin().then(() => { $("fabDot").hidden = !isAdmin; });
+checkAdmin();
 {
   const h = location.hash.replace("#", "");
   if (sharedId) { showTab("library"); openDetail(sharedId, "library"); }

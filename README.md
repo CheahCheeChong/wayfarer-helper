@@ -68,11 +68,11 @@ If a deploy fails with a permissions error about KV or D1, create them by hand: 
 ## How the Library works
 - **Save:** after a check, tap **Save to Mine**. It's private: only that phone can see it, under **Library → Mine**.
 - **Decide:** when Wayfarer decides, open **Library → Mine** and tap **Accepted** or **Rejected** (optionally paste Wayfarer's reason). Only then does it appear in the **Library**. **Undo** makes it private again.
-- **Identity, no login:** each phone keeps a random key; the server stores only a scrambled (hashed) copy. Registering a trainer name needs the 12-digit trainer code, which keeps names and codes unique and is never shown publicly. A one-time **recovery code** moves the trainer name to a new phone.
-- **Settings (gear button, bottom right):** edit trainer name or code, get a new recovery code, switch trainer, remove the name, and admin.
-- **Lost recovery code and lost phone:** the admin opens Settings → Reset a trainer's recovery code, checks the trainer's in-game profile in person (name and last 4 digits of the trainer code), and hands over the new code. The trainer then uses Settings → "Moving to a new phone?". All their nominations come back.
+- **Identity, no login:** each phone keeps a random key; the server stores only a scrambled (hashed) copy. Registering a trainer name needs the 12-digit trainer code, which keeps names and codes unique and is never shown publicly. The **recovery code** signs the trainer name in on other phones or browsers (up to 10 at once). Every signed-in device sees the same nominations.
+- **Settings (gear button, bottom right):** edit trainer name or code, get a new recovery code, see **Your devices** (sign out a lost phone or this browser), remove the name, and admin.
+- **Lost recovery code and lost phone:** the admin opens Settings → Reset a trainer's recovery code, checks the trainer's in-game profile in person (name and last 4 digits of the trainer code), and hands over the new code. The trainer then uses Settings → "Use on another device". All their nominations come back. They can sign the lost phone out in **Your devices**.
 - **Deleting:** owners can delete their own posts in **Library → Mine**. The admin can delete any post from the Library.
-- **Reports:** anyone can tap **Report** on a public nomination. After 3 reports from different phones it is hidden until the admin checks it in **Settings → Review public nominations** and taps **Keep** (or deletes it).
+- **Reports:** anyone can tap **Report** on a public nomination. Each trainer name counts once, and anonymous reports count once per internet connection. After 3 reports it is hidden until the admin checks it in **Settings → Review public nominations** and taps **Keep** (or deletes it).
 - **Sharing:** each nomination has a **Share** button. The link opens that nomination directly.
 - **Limits:** 20 saves per phone per day. Photos are stored at about 1024px, plus a small thumbnail.
 
@@ -85,7 +85,9 @@ Edit any file on github.com or in the GitHub app and commit. Cloudflare redeploy
 - **AI instructions and criteria:** `buildPrompt` in `src/worker.js`
 - **Text limits** (50 / 250 / 500): `LIMITS` in `src/worker.js`
 - **Model or daily limits:** `wrangler.toml`. `DAILY_LIMIT` is checks per phone per day (default 15). `IP_DAILY_LIMIT` is checks per internet connection per day (default 150), because many phones share one address on Malaysian mobile networks and venue Wi‑Fi.
-- **Other limits** (`src/library.js`): 20 saves per phone and 40 per connection per day; 5 wrong admin keys per connection locks admin sign-in for an hour.
+- **Other limits** (`src/library.js`): 20 saves per phone and 40 per connection per day; 5 wrong admin keys per connection locks admin sign-in for an hour; 10 wrong recovery codes per connection locks signing in for an hour.
+- **New recovery code** (by the trainer or the admin) signs out the trainer's other devices, in case the old code leaked.
+- **Admin red dot:** the gear button shows a red dot when reports are waiting in Review posts.
 
 Settings live in `wrangler.toml`, not the Cloudflare dashboard, because each deploy resets dashboard variables to the file. Secrets such as `GEMINI_API_KEY` are kept.
 
