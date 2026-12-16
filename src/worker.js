@@ -71,7 +71,9 @@ export default {
     if (request.method === "GET" && url.pathname === "/health") return json({ ok: true });
     if (url.pathname !== "/analyze") {
       // Everything else is the website (site/ folder)
-      return env.ASSETS ? env.ASSETS.fetch(request) : json({ error: "not_found" }, 404);
+      if (env.ASSETS) return env.ASSETS.fetch(request);
+      // Cloudflare's dashboard code preview has no website files, only this script
+      return new Response("The API is running. The website isn't included in this code preview. Open your live workers.dev link to see it.", { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
     if (!originOk) return json({ error: "origin_not_allowed" }, 403);
