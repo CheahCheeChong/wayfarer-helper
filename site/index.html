@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wayfarer Nomination Helper</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1d2433; --muted:#5f6b7f; --line:#e3e7ef;
+          --accent:#2f6fde; --ok:#1f8a4c; --warn:#b7791f; --bad:#c53030; --r:14px; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151c; --card:#1b1f29; --ink:#e8ecf3; --muted:#9aa5b8; --line:#2c3240; --accent:#6b9bff; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:680px; margin:0 auto; padding:20px 16px 60px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; }
+  h1 { font-size:1.35rem; margin:0; }
+  h2 { font-size:1.05rem; margin:0 0 12px; }
+  .lang button { border:1px solid var(--line); background:var(--card); color:var(--ink); padding:6px 10px; border-radius:8px; cursor:pointer; }
+  .lang button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px; margin:14px 0; }
+  .note { font-size:.88rem; color:var(--muted); }
+  .rule { border-left:4px solid var(--warn); }
+  label { display:block; font-weight:600; margin:14px 0 6px; }
+  input[type=text], textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--ink); font:inherit; }
+  textarea { min-height:78px; resize:vertical; }
+  .seg { display:flex; gap:8px; flex-wrap:wrap; }
+  .seg label { font-weight:400; margin:0; display:flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:6px 12px; cursor:pointer; }
+  .drop { border:2px dashed var(--line); border-radius:var(--r); padding:22px; text-align:center; cursor:pointer; }
+  .drop img { max-width:100%; max-height:300px; border-radius:10px; display:block; margin:0 auto; }
+  .btn { display:inline-block; border:0; border-radius:10px; padding:12px 18px; font:inherit; font-weight:600; cursor:pointer; background:var(--accent); color:#fff; }
+  .btn.sec { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+  .badge { display:inline-block; padding:6px 14px; border-radius:999px; font-weight:700; color:#fff; }
+  .strong { background:var(--ok); } .possible { background:var(--warn); } .unlikely { background:var(--bad); }
+  ul.checks { list-style:none; padding:0; margin:12px 0 0; }
+  ul.checks li { padding:8px 0; border-top:1px solid var(--line); display:flex; gap:10px; }
+  .ic { flex:0 0 22px; font-weight:700; }
+  .pass .ic { color:var(--ok); } .warn .ic { color:var(--warn); } .fail .ic { color:var(--bad); }
+  .field { margin-top:14px; }
+  .field .head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .field .box { white-space:pre-wrap; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:6px; }
+  .copy { border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:8px; padding:4px 10px; cursor:pointer; font-size:.85rem; }
+  .err { color:var(--bad); font-weight:600; }
+  .hidden { display:none !important; }
+  .spin { display:inline-block; width:16px; height:16px; border:2px solid #fff6; border-top-color:#fff; border-radius:50%; animation:s 1s linear infinite; vertical-align:-3px; margin-right:6px; }
+  @keyframes s { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 data-t="title"></h1>
+    <div class="lang"><button id="lang-en" class="on">EN</button> <button id="lang-ms">BM</button></div>
+  </header>
+  <p class="note" data-t="intro"></p>
+
+  <div class="card rule"><strong data-t="ruleHead"></strong><div class="note" data-t="ruleBody"></div></div>
+
+  <div class="card">
+    <h2 data-t="step1"></h2>
+    <div class="drop" id="drop"><span id="dropText" data-t="dropText"></span><img id="preview" class="hidden" alt=""></div>
+    <input type="file" id="file" accept="image/*" class="hidden">
+    <p class="note" data-t="privacy"></p>
+  </div>
+
+  <div class="card">
+    <h2 data-t="step2"></h2>
+    <label for="q-name" data-t="qName"></label>
+    <input type="text" id="q-name" maxlength="120">
+    <label data-t="qAccess"></label><div class="seg" data-q="accessible"></div>
+    <label data-t="qRes"></label><div class="seg" data-q="residential"></div>
+    <label data-t="qSchool"></label><div class="seg" data-q="school"></div>
+    <label for="q-known" data-t="qKnown"></label>
+    <textarea id="q-known" maxlength="600"></textarea>
+    <label for="q-verify" data-t="qVerify"></label>
+    <textarea id="q-verify" maxlength="600"></textarea>
+    <div class="row">
+      <button class="btn" id="go"><span data-t="analyze"></span></button>
+      <button class="btn sec" id="copyPrompt" data-t="copyPrompt"></button>
+    </div>
+    <p class="note" data-t="copyPromptNote"></p>
+    <p id="msg"></p>
+  </div>
+
+  <div class="card hidden" id="result">
+    <h2 data-t="resultHead"></h2>
+    <div><span class="badge" id="badge"></span> <span class="note" id="guess"></span></div>
+    <p id="hard" class="err hidden"></p>
+    <ul class="checks" id="checks"></ul>
+    <div id="issuesWrap" class="hidden"><h2 style="margin-top:18px" data-t="issues"></h2><ul id="issues"></ul></div>
+    <div id="tipsWrap" class="hidden"><h2 data-t="tips"></h2><ul id="tips"></ul></div>
+    <div id="altsWrap" class="hidden"><h2 data-t="alts"></h2><ul id="alts"></ul></div>
+    <div id="unlockWrap" class="hidden row"><button class="btn sec" id="unlock" data-t="genAnyway"></button></div>
+    <div id="draft" class="hidden">
+      <h2 style="margin-top:18px" data-t="draftHead"></h2>
+      <p class="note" data-t="draftNote"></p>
+      <div class="field"><div class="head"><strong data-t="fTitle"></strong><button class="copy" data-copy="dTitle" data-t="copy"></button></div><div class="box" id="dTitle"></div></div>
+      <div class="field"><div class="head"><strong data-t="fDesc"></strong><button class="copy" data-copy="dDesc" data-t="copy"></button></div><div class="box" id="dDesc"></div></div>
+      <div class="field"><div class="head"><strong data-t="fSupp"></strong><button class="copy" data-copy="dSupp" data-t="copy"></button></div><div class="box" id="dSupp"></div></div>
+    </div>
+    <p class="note" id="remaining"></p>
+  </div>
+</main>
+
+<script>
+// API location. Leave empty when the Worker serves this page (the default setup).
+const WORKER_URL = ""; // empty = same site (the Worker serves this page)
+
+const T = {
+  en: {
+    title: "Wayfarer Nomination Helper",
+    intro: "Upload a photo of a possible PokéStop / Wayfarer nomination. You'll get a criteria checklist and an honest draft title, description and supporting info.",
+    ruleHead: "Community rule",
+    ruleBody: "This tool only helps you write better nominations. Please review every nomination honestly on its own merits and never coordinate votes. Review circles get Wayfarer and game accounts banned.",
+    step1: "1. Photo",
+    dropText: "Tap to choose or take a photo",
+    privacy: "Your photo is resized in your browser (location data is removed) and sent to Google Gemini for analysis. Google may use free-tier inputs to improve its products. Avoid photos with people's faces or car plates.",
+    step2: "2. A few questions (the AI can't tell these from a photo)",
+    qName: "Name shown on the sign (if any)",
+    qAccess: "Can the public reach it safely on foot?",
+    qRes: "Is it on private residential property (house, private condo, farm)?",
+    qSchool: "Is it at a primary/secondary school, kindergarten or childcare?",
+    qKnown: "What do you know about it? Why is it a good place to explore, exercise or meet people?",
+    qVerify: "How can reviewers check the location? (e.g. visible on Street View from Jalan X, next to the playground)",
+    yes: "Yes", no: "No", unsure: "Not sure",
+    analyze: "Analyze photo",
+    analyzing: "Analyzing…",
+    copyPrompt: "Copy prompt instead",
+    copyPromptNote: "No quota left, or prefer your own AI app? Copy the prompt, then paste it with your photo into Gemini, ChatGPT or Claude.",
+    promptCopied: "Prompt copied. Open your AI app, attach your photo and paste.",
+    needPhoto: "Please add a photo first.",
+    resultHead: "Result",
+    strong: "Strong", possible: "Possible", unlikely: "Unlikely",
+    issues: "What's wrong or missing", tips: "Photo tips", alts: "Try nominating instead",
+    genAnyway: "Show draft anyway",
+    draftHead: "Draft nomination",
+    draftNote: "Check every word is true before submitting. Edit freely; it's your nomination.",
+    fTitle: "Title", fDesc: "Description", fSupp: "Supporting information",
+    copy: "Copy", copied: "Copied",
+    hardPrefix: "Not eligible: ",
+    remaining: n => `${n} analyses left for you today.`,
+    errors: {
+      daily_limit: "You've used today's analyses. Try tomorrow, or use “Copy prompt instead”.",
+      ai_quota: "The community's free AI quota is used up for today. Try later, or use “Copy prompt instead”.",
+      default: "Something went wrong. Please try again, or use “Copy prompt instead”."
+    }
+  },
+  ms: {
+    title: "Pembantu Pencalonan Wayfarer",
+    intro: "Muat naik foto calon PokéStop / Wayfarer. Anda akan dapat senarai semak kriteria dan draf tajuk, penerangan serta maklumat sokongan yang jujur.",
+    ruleHead: "Peraturan komuniti",
+    ruleBody: "Alat ini hanya membantu anda menulis pencalonan yang lebih baik. Sila nilai setiap pencalonan dengan jujur berdasarkan meritnya dan jangan sesekali menyelaras undian. Kumpulan undi (review circle) boleh menyebabkan akaun Wayfarer dan permainan diharamkan.",
+    step1: "1. Foto",
+    dropText: "Ketik untuk pilih atau ambil foto",
+    privacy: "Foto anda dikecilkan dalam pelayar (data lokasi dibuang) dan dihantar ke Google Gemini untuk dianalisis. Google mungkin menggunakan input peringkat percuma untuk menambah baik produknya. Elakkan foto yang menunjukkan wajah orang atau nombor plat kereta.",
+    step2: "2. Beberapa soalan (AI tidak dapat mengetahuinya daripada foto)",
+    qName: "Nama pada papan tanda (jika ada)",
+    qAccess: "Bolehkah orang awam sampai ke situ dengan selamat secara berjalan kaki?",
+    qRes: "Adakah ia di kawasan kediaman persendirian (rumah, kondo persendirian, ladang)?",
+    qSchool: "Adakah ia di sekolah rendah/menengah, tadika atau taska?",
+    qKnown: "Apa yang anda tahu tentangnya? Kenapa ia tempat yang baik untuk meneroka, bersenam atau bertemu orang?",
+    qVerify: "Bagaimana penilai boleh menyemak lokasinya? (cth. kelihatan di Street View dari Jalan X, sebelah taman permainan)",
+    yes: "Ya", no: "Tidak", unsure: "Tidak pasti",
+    analyze: "Analisis foto",
+    analyzing: "Sedang menganalisis…",
+    copyPrompt: "Salin prompt sahaja",
+    copyPromptNote: "Kuota habis, atau lebih suka aplikasi AI sendiri? Salin prompt, kemudian tampal bersama foto anda dalam Gemini, ChatGPT atau Claude.",
+    promptCopied: "Prompt disalin. Buka aplikasi AI anda, lampirkan foto dan tampal.",
+    needPhoto: "Sila tambah foto dahulu.",
+    resultHead: "Keputusan",
+    strong: "Kuat", possible: "Mungkin", unlikely: "Tipis",
+    issues: "Apa yang salah atau kurang", tips: "Tip foto", alts: "Cuba calonkan ini pula",
+    genAnyway: "Tunjukkan draf juga",
+    draftHead: "Draf pencalonan",
+    draftNote: "Pastikan setiap perkataan benar sebelum menghantar. Ubah sesuka hati; ini pencalonan anda.",
+    fTitle: "Tajuk", fDesc: "Penerangan", fSupp: "Maklumat sokongan",
+    copy: "Salin", copied: "Disalin",
+    hardPrefix: "Tidak layak: ",
+    remaining: n => `Baki ${n} analisis untuk anda hari ini.`,
+    errors: {
+      daily_limit: "Anda telah guna semua analisis hari ini. Cuba esok, atau guna “Salin prompt sahaja”.",
+      ai_quota: "Kuota AI percuma komuniti sudah habis untuk hari ini. Cuba lagi nanti, atau guna “Salin prompt sahaja”.",
+      default: "Ada masalah. Sila cuba lagi, atau guna “Salin prompt sahaja”."
+    }
+  }
+};
+
+let lang = "en";
+try { lang = localStorage.getItem("wfLang") || "en"; } catch {}
+let photo = null; // { data, mimeType }
+const $ = id => document.getElementById(id);
+const t = k => T[lang][k];
+
+function render() {
+  document.documentElement.lang = lang === "ms" ? "ms" : "en";
+  document.querySelectorAll("[data-t]").forEach(el => { const v = t(el.dataset.t); if (typeof v === "string") el.textContent = v; });
+  $("lang-en").classList.toggle("on", lang === "en");
+  $("lang-ms").classList.toggle("on", lang === "ms");
+  document.querySelectorAll(".seg").forEach(seg => {
+    const q = seg.dataset.q, cur = (seg.querySelector("input:checked") || {}).value;
+    seg.innerHTML = ["yes", "no", "unsure"].map(v =>
+      `<label><input type="radio" name="${q}" value="${v}" ${cur === v ? "checked" : ""}> ${t(v)}</label>`).join("");
+  });
+}
+let lastResult = null;
+function setLang(l) {
+  lang = l; try { localStorage.setItem("wfLang", l); } catch {} render();
+  if (lastResult) {
+    $("badge").textContent = t(lastResult.rating) || lastResult.rating;
+    $("remaining").textContent = typeof lastResult.remainingToday === "number" ? t("remaining")(lastResult.remainingToday) : "";
+  }
+}
+$("lang-en").onclick = () => setLang("en");
+$("lang-ms").onclick = () => setLang("ms");
+
+// Photo: resize to max 1280px JPEG in the browser (also strips EXIF/GPS)
+$("drop").onclick = () => $("file").click();
+$("file").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const max = 1280, s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const url = c.toDataURL("image/jpeg", 0.85);
+    photo = { data: url.split(",")[1], mimeType: "image/jpeg" };
+    $("preview").src = url; $("preview").classList.remove("hidden"); $("dropText").classList.add("hidden");
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(f);
+};
+
+function answers() {
+  const radio = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value || "";
+  return {
+    name: $("q-name").value, accessible: radio("accessible"), residential: radio("residential"),
+    school: radio("school"), known: $("q-known").value, verify: $("q-verify").value
+  };
+}
+
+function msg(text, isErr) { $("msg").textContent = text || ""; $("msg").className = isErr ? "err" : "note"; }
+
+$("go").onclick = async () => {
+  if (!photo) return msg(t("needPhoto"), true);
+  const btn = $("go"); btn.disabled = true;
+  btn.innerHTML = `<span class="spin"></span>${t("analyzing")}`;
+  msg("");
+  try {
+    const r = await fetch(WORKER_URL.replace(/\/$/, "") + "/analyze", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image: photo.data, mimeType: photo.mimeType, answers: answers(), lang })
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || "default");
+    showResult(data);
+  } catch (e) {
+    msg(T[lang].errors[e.message] || T[lang].errors.default, true);
+  } finally {
+    btn.disabled = false; btn.innerHTML = `<span data-t="analyze">${t("analyze")}</span>`;
+  }
+};
+
+function list(id, items) {
+  const el = $(id); el.innerHTML = "";
+  (items || []).forEach(x => { const li = document.createElement("li"); li.textContent = x; el.appendChild(li); });
+  $(id + "Wrap").classList.toggle("hidden", !(items && items.length));
+}
+
+function showResult(d) {
+  lastResult = d;
+  $("result").classList.remove("hidden");
+  const b = $("badge"); b.className = "badge " + d.rating; b.textContent = t(d.rating) || d.rating;
+  $("guess").textContent = d.objectGuess || "";
+  $("hard").classList.toggle("hidden", !d.hardRejection);
+  $("hard").textContent = d.hardRejection ? t("hardPrefix") + (d.hardRejectionReason || "") : "";
+  const icons = { pass: "✓", warn: "!", fail: "✕" };
+  $("checks").innerHTML = "";
+  (d.checks || []).forEach(c => {
+    const li = document.createElement("li"); li.className = c.status;
+    li.innerHTML = `<span class="ic">${icons[c.status] || "•"}</span><span><strong></strong><br><span class="note"></span></span>`;
+    li.querySelector("strong").textContent = c.item; li.querySelector(".note").textContent = c.note;
+    $("checks").appendChild(li);
+  });
+  list("issues", d.issues); list("tips", d.photoTips); list("alts", d.alternatives);
+  const hasDraft = !!d.draft && !d.hardRejection;
+  if (hasDraft) {
+    $("dTitle").textContent = d.draft.title; $("dDesc").textContent = d.draft.description; $("dSupp").textContent = d.draft.supportingInfo;
+  }
+  // Strong/possible: show draft right away. Unlikely: explain first, draft behind a button. Hard rejection: no draft.
+  const showNow = hasDraft && d.rating !== "unlikely";
+  $("draft").classList.toggle("hidden", !showNow);
+  $("unlockWrap").classList.toggle("hidden", !(hasDraft && !showNow));
+  $("remaining").textContent = typeof d.remainingToday === "number" ? t("remaining")(d.remainingToday) : "";
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("unlock").onclick = () => { $("draft").classList.remove("hidden"); $("unlockWrap").classList.add("hidden"); };
+
+document.querySelectorAll("[data-copy]").forEach(btn => btn.onclick = () => copyText($(btn.dataset.copy).textContent, btn));
+async function copyText(text, btn) {
+  try { await navigator.clipboard.writeText(text); } catch {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch {} ta.remove();
+  }
+  if (btn) { const o = btn.textContent; btn.textContent = t("copied"); setTimeout(() => btn.textContent = o, 1200); }
+}
+
+$("copyPrompt").onclick = () => {
+  const a = answers(), language = lang === "ms" ? "Bahasa Malaysia" : "English", v = x => x || "(not answered)";
+  const prompt = `I'm attaching a photo of a possible Niantic Wayfarer (PokéStop) nomination in Malaysia.
+
+My answers:
+- Name on sign: ${v(a.name)}
+- Safely reachable on foot by the public: ${v(a.accessible)}
+- On private residential property: ${v(a.residential)}
+- At a primary/secondary school, kindergarten or childcare: ${v(a.school)}
+- What I know about it: ${v(a.known)}
+- How reviewers can verify it: ${v(a.verify)}
+
+Please:
+1. Check it against current Wayfarer criteria (great place to explore, exercise or be social) and rejection criteria (private residential, K-12 school/childcare, obstructs emergency services, no safe pedestrian access, generic objects). Give a checklist and rate it Strong / Possible / Unlikely.
+2. List what is wrong or missing, and photo retake tips.
+3. If it is not a hard rejection, draft a title (max 50 characters, use the real name on the sign), description (max 250) and supporting information (max 500, include how reviewers can verify the location).
+Use ONLY facts from the photo and my answers. Do not invent history, dates or names; tell me what I need to find out instead.
+Answer in ${language}.`;
+  copyText(prompt);
+  msg(t("promptCopied"));
+};
+
+render();
+</script>
+</body>
+</html>
