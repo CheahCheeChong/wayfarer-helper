@@ -7,7 +7,7 @@
 web
 
 ## Users
-Local Pokémon GO / Niantic Wayfarer players in Sungai Petani, Malaysia, who want to nominate new real-world locations (PokéStops) and get them accepted on merit. They use it in three situations:
+Local Pokémon GO / Wayfarer players (Wayfarer is run by Scopely) in Sungai Petani, Malaysia, who want to nominate new real-world locations (PokéStops) and get them accepted on merit. They use it in three situations:
 - **On the spot:** standing at the object, phone in one hand, often outdoors in bright sun.
 - **At home later:** working from photos they already took.
 - **During community meetups:** helping each other at the Riverfront meetup spot.
@@ -35,7 +35,7 @@ It improves nomination quality before submission instead of influencing reviews.
 - Free to run; must stay within Cloudflare and Gemini free tiers.
 
 ## Brand Commitments
-Neutral: no community name, channel branding, or Niantic/Pokémon logos or trade dress. Must keep the community rule against coordinating votes visible. Must keep the privacy notice about photos being sent to Google Gemini.
+Neutral: no community name, channel branding, or Scopely/Pokémon logos or trade dress. Must keep the community rule against coordinating votes visible. Must keep the privacy notice about photos being sent to Google Gemini.
 
 ## Evidence on Hand
 No testimonials, usage numbers or acceptance-rate claims exist; do not fabricate any.
