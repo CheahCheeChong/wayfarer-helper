@@ -6,7 +6,7 @@ A free web tool for our local Pokémon GO community. Upload a photo of a possibl
 - What's wrong or missing, photo retake tips and better alternatives
 - An honest draft **title, description and supporting info** (never invented facts)
 - A **Copy prompt** fallback for your own Gemini / ChatGPT / Claude app
-- English and Bahasa Malaysia
+- English, Bahasa Malaysia and 中文
 
 > **Community rule:** this tool only helps write better nominations. Review every nomination honestly and never coordinate votes. Review circles get Wayfarer *and* game accounts banned.
 

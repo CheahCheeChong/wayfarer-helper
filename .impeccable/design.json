@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T05:00:00Z",
+  "title": "Design System: Wayfarer Nomination Helper",
+  "extensions": {
+    "colorMeta": {
+      "cancellation-ink": { "role": "primary", "displayName": "Cancellation ink", "tonalRamp": ["#0B1428", "#16254A", "#243866", "#3B4F82", "#5D709E", "#8796BA", "#B5C0D7", "#E4E9F2"] },
+      "airmail-ground": { "role": "neutral", "displayName": "Airmail tissue", "tonalRamp": ["#26303B", "#3E4A57", "#5B6876", "#7E8B99", "#A3AEBB", "#C6D0DB", "#E8EFF6", "#F6F9FC"] },
+      "postal-red": { "role": "secondary", "displayName": "Postal red", "tonalRamp": ["#3A0C09", "#6B1712", "#8F1E18", "#B3261E", "#D2554D", "#E8908A", "#F5C6C2", "#FBE6E4"] },
+      "verdict-strong": { "role": "status", "displayName": "Strong" },
+      "verdict-possible": { "role": "status", "displayName": "Possible" },
+      "verdict-unlikely": { "role": "status", "displayName": "Unlikely" }
+    },
+    "typographyMeta": {
+      "ui": { "displayName": "UI", "purpose": "All interface text in EN, BM and 中文." },
+      "postmark": { "displayName": "Postmark", "purpose": "Verdict word and postmark lettering only." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "postmark-strike", "value": "420ms cubic-bezier(.16, 1, .3, 1)", "purpose": "The one authored moment: verdict postmark lands." },
+      { "name": "state", "value": "150ms ease", "purpose": "Selection and copy feedback." }
+    ],
+    "breakpoints": [{ "name": "column", "value": "560px" }]
+  },
+  "components": [
+    { "name": "Primary button", "kind": "button", "refersTo": "button-primary", "description": "The one red action, in the bottom dock.",
+      "html": "<button class=\"ds-btn\">Check this nomination</button>",
+      "css": ".ds-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:#B3261E;color:#fff;font:600 17px system-ui,sans-serif;cursor:pointer}.ds-btn:hover{background:#8F1E18}.ds-btn:focus-visible{outline:3px solid #2F6BDE;outline-offset:2px}.ds-btn:active{transform:scale(.985)}" },
+    { "name": "Quiet button", "kind": "button", "refersTo": "button-quiet", "description": "Secondary actions beside the primary.",
+      "html": "<button class=\"ds-quiet\">Edit answers</button>",
+      "css": ".ds-quiet{width:100%;min-height:48px;border:1px solid #C7D2E0;border-radius:14px;background:#fff;color:#16254A;font:600 16px system-ui,sans-serif;cursor:pointer}.ds-quiet:focus-visible{outline:3px solid #2F6BDE;outline-offset:2px}" },
+    { "name": "Segmented answer", "kind": "chip", "refersTo": "segmented-option-selected", "description": "Yes / No / Not sure, 48px.",
+      "html": "<div class=\"ds-seg\"><span class=\"on\">Yes</span><span>No</span><span>Not sure</span></div>",
+      "css": ".ds-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font:500 15px system-ui,sans-serif}.ds-seg span{min-height:48px;display:grid;place-items:center;border:1px solid #C7D2E0;border-radius:10px;background:#FAFCFE;color:#16254A}.ds-seg .on{background:#16254A;color:#fff;border-color:#16254A}" },
+    { "name": "Text field", "kind": "input", "description": "Field on a white sheet.",
+      "html": "<input class=\"ds-in\" placeholder=\"Taman Rekreasi Jalan Ibrahim\">",
+      "css": ".ds-in{width:100%;padding:12px;border:1px solid #C7D2E0;border-radius:10px;background:#FAFCFE;font:16px system-ui,sans-serif;color:#16254A}.ds-in:focus{outline:2px solid #2F6BDE;border-color:transparent}" },
+    { "name": "Verdict postmark", "kind": "custom", "description": "Signature: rating struck onto the photo stamp.",
+      "html": "<svg class=\"ds-pm\" viewBox=\"0 0 132 132\"><g fill=\"none\" stroke=\"#8A5200\"><circle cx=\"66\" cy=\"66\" r=\"58\" stroke-width=\"3.2\"/><circle cx=\"66\" cy=\"66\" r=\"45\" stroke-width=\"1.6\"/></g><text x=\"66\" y=\"70\" text-anchor=\"middle\" font-size=\"19\" fill=\"#8A5200\" font-weight=\"600\">POSSIBLE</text></svg>",
+      "css": ".ds-pm{width:132px;height:132px;transform:rotate(-12deg);font-family:'Arial Narrow',sans-serif;letter-spacing:.08em}" },
+    { "name": "Header band", "kind": "nav", "refersTo": "header-band", "description": "Title and language switch.",
+      "html": "<div class=\"ds-hd\"><b>Nomination helper</b><span>EN · BM · 中文</span></div>",
+      "css": ".ds-hd{display:flex;justify-content:space-between;align-items:center;background:#16254A;color:#fff;padding:12px 16px;font:600 17px system-ui,sans-serif}.ds-hd span{font-weight:400;font-size:14px;color:#DCE4F0}" }
+  ],
+  "narrative": {
+    "northStar": "The postal desk",
+    "overview": "A standard phone form; the world lends palette, the perforated stamp frame and the verdict postmark.",
+    "keyCharacteristics": ["Navy cancellation ink on airmail blue", "Photo as a perforated stamp", "Verdict as an ink postmark", "One red action in a thumb dock"],
+    "rules": [
+      { "name": "One red", "body": "Postal red is reserved for the primary action.", "section": "colors" },
+      { "name": "State colors only on marks", "body": "Verdict colors appear on badges, postmark and verdict word only.", "section": "colors" }
+    ],
+    "dos": ["Keep tap targets at least 46px", "Keep the world to stamp and postmark"],
+    "donts": ["Postmark face on labels or body", "Emoji or glyph icons"]
+  }
+}
