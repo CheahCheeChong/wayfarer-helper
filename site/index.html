@@ -707,7 +707,7 @@
         <ol class="steps setup" style="padding:0">
           <li><span class="num" aria-hidden="true">1</span><div>
             <b data-t="setup1"></b>
-            <div class="guide" id="guide">
+            <div id="guideSlotSetup"><div class="guide" id="guide">
               <div class="gphone" aria-hidden="true"><div class="gscreen" id="gScreen">
                 <div class="gscene gmap" data-scene="0">
                   <svg class="groads" viewBox="0 0 200 360" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M-10 250 Q 80 210 210 230" stroke-width="10"/><path d="M60 -10 Q 90 160 40 370" stroke-width="8"/><path d="M140 -10 L 160 370" stroke-width="6"/><path d="M-10 90 L 210 120" stroke-width="5"/></g><g fill="#B9D4C4"><circle cx="110" cy="60" r="14"/><circle cx="30" cy="170" r="10"/><circle cx="175" cy="300" r="16"/></g></svg>
@@ -744,7 +744,7 @@
                 <button type="button" class="gbtn" id="gPlay"><svg class="icon" aria-hidden="true"><use href="#i-pause" id="gPlayIcon"/></svg><span class="sr-only" id="gPlayL"></span></button>
               </div>
               <button type="button" class="btn btn-quiet" id="gCopied" style="min-height:48px;font-size:1rem"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-t="gotCode"></span></button>
-            </div>
+            </div></div>
           </div></li>
           <li><span class="num" aria-hidden="true">2</span><div>
             <b data-t="setup2"></b>
@@ -784,8 +784,19 @@
     <div id="sp-edit" hidden>
       <p class="sub-intro" data-t="editIntro"></p>
       <div class="sub-card">
+        <ol class="steps setup" style="padding:0">
+          <li><span class="num" aria-hidden="true">1</span><div>
+            <b data-t="editStep1"></b>
+            <div id="guideSlotEdit"></div>
+          </div></li>
+          <li><span class="num" aria-hidden="true">2</span><div>
+            <b data-t="editStep2"></b>
+        <div class="field"><label for="mCode"><span data-t="newCode"></span> <span class="hint" data-t="newCodeHint"></span></label>
+          <div class="codeRow"><input type="text" id="mCode" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012" autocomplete="off"><button type="button" id="mPaste" data-t="paste"></button></div>
+        </div>
         <div class="field"><label for="mName" data-t="tNameExact"></label><input type="text" id="mName" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-        <div class="field"><label for="mCode"><span data-t="newCode"></span> <span class="hint" data-t="newCodeHint"></span></label><input type="text" id="mCode" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012" autocomplete="off"></div>
+          </div></li>
+        </ol>
         <button type="button" class="btn btn-primary" id="mEditSave" data-t="saveChanges"></button>
         <p class="status" id="editMsg" role="status" aria-live="polite"></p>
         <div class="result" id="editResult" hidden></div>
@@ -1004,6 +1015,8 @@ const T = {
     startChecking: "Start checking nominations",
     setup2: "Paste your code, then your name",
     setup1: "Copy your trainer code in Pokémon GO",
+    editStep1: "Changed your code in the game? Copy the new one",
+    editStep2: "Update your code or name",
     errors: {
       trainer_not_found: "No trainer with that name.",
       not_admin: "Admin key not accepted. Sign in again.",
@@ -1186,6 +1199,8 @@ const T = {
     startChecking: "Mula semak pencalonan",
     setup2: "Tampal kod, kemudian nama anda",
     setup1: "Salin kod jurulatih dalam Pokémon GO",
+    editStep1: "Tukar kod dalam permainan? Salin kod baharu",
+    editStep2: "Kemas kini kod atau nama anda",
     errors: {
       trainer_not_found: "Tiada jurulatih dengan nama itu.",
       not_admin: "Kunci admin tidak diterima. Log masuk semula.",
@@ -1368,6 +1383,8 @@ const T = {
     startChecking: "开始检查提名",
     setup2: "粘贴代码，再填写名称",
     setup1: "在 Pokémon GO 中复制你的训练师代码",
+    editStep1: "在游戏中换了代码？复制新代码",
+    editStep2: "更新你的代码或名称",
     errors: {
       trainer_not_found: "找不到该名称的训练师。",
       not_admin: "管理员密钥无效，请重新登录。",
@@ -1930,18 +1947,26 @@ async function checkAdmin() {
 // ---- Setup guide ----
 $("saveNudge").onclick = () => openSettings("setup");
 $("mineSetup").onclick = () => openSettings("setup");
-$("tPaste").onclick = async () => {
+async function pasteCodeInto(inputId, msgId) {
   try {
     const text = await navigator.clipboard.readText();
     const digits = String(text).replace(/\D/g, "");
     if (digits.length !== 12) throw new Error();
-    $("tCodeIn").value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
-    note("tMsg", "");
+    $(inputId).value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+    note(msgId, "");
+    return true;
   } catch {
-    note("tMsg", t("pasteFail"));
-    $("tCodeIn").focus();
+    note(msgId, t("pasteFail"));
+    $(inputId).focus();
+    return false;
   }
-};
+}
+$("tPaste").onclick = () => pasteCodeInto("tCodeIn", "tMsg");
+$("mPaste").onclick = () => pasteCodeInto("mCode", "editMsg");
+$("mCode").addEventListener("blur", e => {
+  const d = e.target.value.replace(/\D/g, "");
+  if (d.length === 12) e.target.value = d.replace(/(\d{4})(?=\d)/g, "$1 ");
+});
 $("tCodeIn").addEventListener("blur", e => {
   const d = e.target.value.replace(/\D/g, "");
   if (d.length === 12) e.target.value = d.replace(/(\d{4})(?=\d)/g, "$1 ");
@@ -1993,7 +2018,10 @@ function go(sub) {
   $("welcomeHead").hidden = !welcomeMode; $("setupIntroP").hidden = welcomeMode;
   if (sub === "recover") { $("tRcCode").value = ""; $("tRcKey").value = ""; note("rcMsg", ""); }
   renderSettings();
-  if (sub === "setup") guideStart(); else guideStop();
+  if (sub === "setup" || sub === "edit") {
+    $(sub === "edit" ? "guideSlotEdit" : "guideSlotSetup").appendChild($("guide"));
+    guideStart();
+  } else guideStop();
   if (sub) { toTop(); requestAnimationFrame(toTop); } else window.scrollTo(0, spScroll);
   const first = sub && $("sp-" + sub).querySelector("input, button");
   if (first) setTimeout(() => first.focus({ preventScroll: true }), 50);
@@ -2149,9 +2177,11 @@ $("gPlay").onclick = () => { G.playing = !G.playing; gPaintPlay(); gShow(G.playi
 document.querySelectorAll("#gDots button").forEach(b => { b.setAttribute("aria-label", `${+b.dataset.g + 1} / 4`); b.onclick = () => { G.playing = false; gPaintPlay(); gShow(+b.dataset.g); }; });
 $("gCopied").onclick = async () => {
   guideStop();
-  $("tCodeIn").scrollIntoView({ behavior: "smooth", block: "center" });
-  await $("tPaste").onclick();
-  setTimeout(() => ($("tCodeIn").value ? $("tNameIn") : $("tCodeIn")).focus({ preventScroll: true }), 350);
+  const edit = spSub === "edit";
+  const code = edit ? "mCode" : "tCodeIn", name = edit ? "mName" : "tNameIn";
+  $(code).scrollIntoView({ behavior: "smooth", block: "center" });
+  await pasteCodeInto(code, edit ? "editMsg" : "tMsg");
+  setTimeout(() => ($(code).value ? $(name) : $(code)).focus({ preventScroll: true }), 350);
 };
 
 // ---- First visit: lead new users to set up their trainer name ----
