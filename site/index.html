@@ -948,7 +948,7 @@
 </section>
 
 <script>
-const APP_VERSION = "2026-12-16.10";
+const APP_VERSION = "2026-12-16.11";
 // API location. Leave empty when the Worker serves this page (the default setup).
 const WORKER_URL = "";
 
@@ -2083,7 +2083,7 @@ $("tRegister").onclick = async () => {
     setOnboarded(); guideStop();
     await loadMe(); renderSettings(); if (!welcomeMode) $("spTitle").textContent = t("addTrainer");
     $("welcomeDone").hidden = !welcomeMode; $("anonChoice").hidden = true;
-    store.set("wfAnon", "0");
+    store.set("wfAnonChoice", "0");
     if (mineOn) loadMine();
   } catch (e) { note("tMsg", errText(e), true); }
 };
@@ -2249,7 +2249,7 @@ $("mRemoveGo").onclick = async () => {
     await api("/api/trainer/remove", {});
     me = null; $("tRecovery").hidden = true;
     // Removing a name is not "stay anonymous": the welcome comes back on the next visit.
-    store.set("wfAnon", "0");
+    store.set("wfAnonChoice", "0");
     await loadMe();
     if (mineOn) loadMine();
     closeSettings();
@@ -2355,7 +2355,10 @@ $("gCopied").onclick = async () => {
 // "Later" only hides it for this visit.
 let welcomeMode = false;
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
-function choseAnon() { return store.get("wfAnon") === "1"; }
+// "wfAnonChoice" replaces the old "wfAnon": older versions also set wfAnon when a name was removed,
+// which left some phones (e.g. Safari) never showing the welcome again.
+try { localStorage.removeItem("wfAnon"); } catch {}
+function choseAnon() { return store.get("wfAnonChoice") === "1"; }
 function setOnboarded() { store.set("wfOnboarded", "1"); }
 let laterNow = false;   // "Later" only lasts until the page is reloaded
 function laterThisVisit() { laterNow = true; }
@@ -2371,7 +2374,7 @@ function showAnonHint() {
 }
 $("anonHintX").onclick = () => { clearTimeout(hintTimer); $("anonHint").hidden = true; };
 $("stayAnonBtn").onclick = () => {
-  store.set("wfAnon", "1");
+  store.set("wfAnonChoice", "1");
   finishWelcome();
   setTimeout(showAnonHint, 350);
 };
