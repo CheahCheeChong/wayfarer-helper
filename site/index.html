@@ -342,6 +342,64 @@
   .result .who-line { font-size: .9375rem; margin: 0 0 4px; }
   .sp-foot { text-align: center; font-size: .75rem; color: var(--ink-2); margin: 10px 0 0; }
 
+  /* Trainer code walkthrough */
+  .welcome { margin: 0 0 12px; }
+  .welcome h2 { font: 600 1.375rem/1.25 var(--ui); margin: 0 0 6px; }
+  .welcome p { margin: 0; color: var(--ink-2); font-size: .9375rem; }
+  .guide { display: grid; justify-items: center; gap: 10px; margin: 12px 0 4px; }
+  .gphone { width: 212px; height: 384px; padding: 8px; border-radius: 32px; background: var(--ink); box-shadow: 0 10px 26px rgba(22, 37, 74, .25); }
+  .gscreen { position: relative; width: 100%; height: 100%; border-radius: 25px; overflow: hidden; background: #F4F7FA; font-family: var(--ui); }
+  .gscene { position: absolute; inset: 0; display: flex; z-index: 0; flex-direction: column; align-items: center; opacity: 0; transform: translateX(18px); transition: opacity .35s ease, transform .5s cubic-bezier(.16, 1, .3, 1); }
+  .gscene.on { opacity: 1; transform: none; }
+  .gmap { background: #DCEBE2; }
+  .groads { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gpin { position: absolute; left: 50%; top: 52%; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); border: 4px solid #fff; transform: translate(-50%, -50%); box-shadow: 0 0 0 10px rgba(22, 37, 74, .12); }
+  .gav { display: grid; place-items: center; border-radius: 50%; background: #CBD6E4; color: var(--ink); }
+  .gav-map { position: absolute; left: 14px; bottom: 16px; width: 48px; height: 48px; background: #fff; border: 3px solid var(--ink); }
+  .gav-map .icon { width: 26px; height: 26px; }
+  .gav-lg { width: 56px; height: 56px; margin-top: 18px; }
+  .gav-sm { width: 34px; height: 34px; flex: none; }
+  .gtabs { display: flex; width: 100%; justify-content: space-around; padding: 16px 8px 0; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: #8A97AD; }
+  .gtabs span { padding: 2px 4px 7px; border-bottom: 2px solid transparent; }
+  .gtabs span.on { color: var(--ink); border-bottom-color: var(--ink); }
+  .gtabs.two { justify-content: center; gap: 22px; }
+  .gbar { display: block; height: 8px; border-radius: 4px; background: #DCE3EC; margin-top: 10px; }
+  .gbar.w60 { width: 60%; } .gbar.w40 { width: 40%; margin-top: 6px; }
+  .gcards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 82%; margin-top: 18px; }
+  .gcards span { height: 54px; border-radius: 10px; background: #E6ECF3; }
+  .gact { display: flex; align-items: center; gap: 6px; width: 100%; padding: 14px 10px 10px; border-bottom: 1px solid #E1E7EF; }
+  .ga { display: grid; justify-items: center; gap: 2px; flex: 1; font-size: 8.5px; font-weight: 700; color: var(--ink); letter-spacing: .02em; padding: 4px 0; border-radius: 8px; }
+  .ga .icon { width: 20px; height: 20px; }
+  .grows { width: 100%; padding: 4px 10px; display: grid; gap: 10px; }
+  .grows span { height: 34px; border-radius: 8px; background: linear-gradient(90deg, #DCE3EC 0 34px, transparent 34px 44px, #E6ECF3 44px); }
+  .gname { margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+  .gcoderow { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .gcoderow .gref { margin-left: 4px; }
+  .gcoderow b { font-size: 13.5px; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .gico { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1.5px solid #8A97AD; color: var(--ink-2); display: grid; place-items: center; transition: background .2s, color .2s, border-color .2s; }
+  .gico .icon { width: 14px; height: 14px; }
+  .gico.pressed { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .gqr { width: 104px; height: 104px; margin-top: 14px; border-radius: 12px; background: #fff; border: 6px solid #fff; box-shadow: 0 0 0 1px #DCE3EC;
+    background-image: repeating-linear-gradient(90deg, #2B3A5A 0 7px, transparent 7px 13px), repeating-linear-gradient(0deg, #2B3A5A 0 5px, transparent 5px 11px); background-blend-mode: multiply; opacity: .75; }
+  .gshare { margin-top: 14px; padding: 6px 16px; border: 1.5px solid #8A97AD; border-radius: 999px; font-size: 9.5px; font-weight: 700; color: var(--ink-2); letter-spacing: .06em; }
+  .gtoast { position: absolute; left: 50%; bottom: 18px; transform: translate(-50%, 12px); opacity: 0; background: var(--ok); color: #fff; font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 999px; transition: opacity .25s, transform .35s cubic-bezier(.16, 1, .3, 1); }
+  .gtoast.show { opacity: 1; transform: translate(-50%, 0); }
+  .gfinger { position: absolute; left: 50%; top: 115%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: rgba(179, 38, 30, .22); border: 2.5px solid rgba(179, 38, 30, .9); z-index: 5; pointer-events: none; transition: left .75s cubic-bezier(.16, 1, .3, 1), top .75s cubic-bezier(.16, 1, .3, 1), transform .15s; }
+  .gfinger.tap { transform: scale(.82); }
+  .gfinger::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid rgba(179, 38, 30, .7); opacity: 0; }
+  .gfinger.tap::after { animation: gripple .6s cubic-bezier(.16, 1, .3, 1); }
+  @keyframes gripple { from { opacity: 1; transform: scale(.8); } to { opacity: 0; transform: scale(2.4); } }
+  .gcap { margin: 4px 0 0; min-height: 4.4em; max-width: 32ch; text-align: center; font-size: .9375rem; color: var(--ink); }
+  .gcap b { display: block; font-size: .75rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+  .gnav { display: flex; align-items: center; gap: 8px; }
+  .gbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+  .gbtn .icon { width: 18px; height: 18px; }
+  .gdots { display: flex; gap: 6px; padding: 0 4px; }
+  .gdots button { width: 10px; height: 10px; padding: 0; border-radius: 999px; border: 0; background: #C3CEDD; cursor: pointer; transition: width .3s cubic-bezier(.16, 1, .3, 1), background .2s; }
+  .gdots button[aria-current="step"] { width: 24px; background: var(--ink); }
+  #gCopied { width: auto; padding: 0 18px; margin-top: 4px; }
+  @media (prefers-reduced-motion: reduce) { .gscene, .gfinger, .gtoast, .gdots button { transition: none; } .gfinger.tap::after { animation: none; } }
+
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { .postmark.strike, .postmark.pending svg, .spinner { animation: none; } }
 </style>
@@ -363,6 +421,11 @@
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
   <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
+  <symbol id="i-useradd" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M2 21c1.4-3.8 4.3-6 8-6 1.6 0 3 .4 4.2 1.1"/><path d="M19 14v6M16 17h6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/></symbol>
@@ -636,18 +699,59 @@
     <div id="sp-setup" hidden>
       <div class="sub-card">
         <div id="tForm">
-          <p class="sub-intro" style="margin-top:0" data-t="setupIntro"></p>
+          <div class="welcome" id="welcomeHead" hidden>
+            <h2 data-t="welcomeTitle"></h2>
+            <p data-t="welcomeNote"></p>
+          </div>
+          <p class="sub-intro" style="margin-top:0" id="setupIntroP" data-t="setupIntro"></p>
         <ol class="steps setup" style="padding:0">
           <li><span class="num" aria-hidden="true">1</span><div>
             <b data-t="setup1"></b>
-            <div class="path" id="setupPath"></div>
+            <div class="guide" id="guide">
+              <div class="gphone" aria-hidden="true"><div class="gscreen" id="gScreen">
+                <div class="gscene gmap" data-scene="0">
+                  <svg class="groads" viewBox="0 0 200 360" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M-10 250 Q 80 210 210 230" stroke-width="10"/><path d="M60 -10 Q 90 160 40 370" stroke-width="8"/><path d="M140 -10 L 160 370" stroke-width="6"/><path d="M-10 90 L 210 120" stroke-width="5"/></g><g fill="#B9D4C4"><circle cx="110" cy="60" r="14"/><circle cx="30" cy="170" r="10"/><circle cx="175" cy="300" r="16"/></g></svg>
+                  <span class="gpin"></span>
+                  <span class="gav gav-map" data-target><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span>
+                </div>
+                <div class="gscene" data-scene="1">
+                  <div class="gtabs"><span class="on">ME</span><span data-target>FRIENDS</span><span>SOCIAL</span></div>
+                  <span class="gav gav-lg"></span>
+                  <span class="gbar w60"></span><span class="gbar w40"></span>
+                  <div class="gcards"><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="gscene" data-scene="2">
+                  <div class="gtabs"><span>ME</span><span class="on">FRIENDS</span><span>SOCIAL</span></div>
+                  <div class="gact"><span class="gav gav-sm"></span><span class="ga" data-target><svg class="icon" aria-hidden="true"><use href="#i-useradd"/></svg>ADD FRIEND</span><span class="ga"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>SEARCH</span><span class="ga"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>INVITE</span></div>
+                  <div class="grows"><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="gscene gcodescene" data-scene="3">
+                  <div class="gtabs two"><span class="on">TRAINER CODE</span><span>2D CODE</span></div>
+                  <span class="gav gav-lg"></span>
+                  <span class="gname">YourName</span>
+                  <div class="gcoderow"><b>1234 5678 9012</b><span class="gico" data-target><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></span><span class="gico gref"><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg></span></div>
+                  <span class="gqr"></span>
+                  <span class="gshare">SHARE CODE</span>
+                  <span class="gtoast" id="gToast">Copied</span>
+                </div>
+                <span class="gfinger" id="gFinger"></span>
+              </div></div>
+              <p class="gcap" id="gCap" aria-live="polite"></p>
+              <div class="gnav">
+                <button type="button" class="gbtn" id="gPrev"><svg class="icon" aria-hidden="true" style="transform:rotate(180deg)"><use href="#i-right"/></svg><span class="sr-only" data-t="gPrevL"></span></button>
+                <span class="gdots" id="gDots"><button type="button" data-g="0"></button><button type="button" data-g="1"></button><button type="button" data-g="2"></button><button type="button" data-g="3"></button></span>
+                <button type="button" class="gbtn" id="gNext"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg><span class="sr-only" data-t="gNextL"></span></button>
+                <button type="button" class="gbtn" id="gPlay"><svg class="icon" aria-hidden="true"><use href="#i-pause" id="gPlayIcon"/></svg><span class="sr-only" id="gPlayL"></span></button>
+              </div>
+              <button type="button" class="btn btn-quiet" id="gCopied" style="min-height:48px;font-size:1rem"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span data-t="gotCode"></span></button>
+            </div>
           </div></li>
           <li><span class="num" aria-hidden="true">2</span><div>
             <b data-t="setup2"></b>
-            <div class="field"><label for="tNameIn" data-t="tNameExact"></label><input type="text" id="tNameIn" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
             <div class="field"><label for="tCodeIn"><span data-t="tCode"></span> <span class="hint" data-t="tCodeNote"></span></label>
               <div class="codeRow"><input type="text" id="tCodeIn" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012" autocomplete="off"><button type="button" id="tPaste" data-t="paste"></button></div>
             </div>
+            <div class="field"><label for="tNameIn" data-t="tNameExact"></label><input type="text" id="tNameIn" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
             <button type="button" class="btn btn-primary" id="tRegister" data-t="register" style="min-height:50px;font-size:1rem"></button>
           </div></li>
           <li><span class="num" aria-hidden="true">3</span><div>
@@ -660,6 +764,7 @@
         <div class="recovery" id="tRecoveryCode"></div>
         <p class="note" data-t="recoveryNote"></p>
         <button type="button" class="copy" id="tRecoveryCopy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="copyCode"></span></button>
+        <button type="button" class="btn btn-primary" id="welcomeDone" hidden style="margin-top:14px" data-t="startChecking"></button>
       </div>
         <p class="status" id="tMsg" role="status" aria-live="polite"></p>
       </div>
@@ -837,9 +942,6 @@ const T = {
     own3: "Attach your photo, paste, send",
     own3n: "Then copy the title, description and supporting info it writes into Wayfarer.",
     setupIntro: "Add your trainer name so the nominations you share carry it. No login, about a minute.",
-    setup1: "Copy your trainer code in Pokémon GO",
-    setupPath: ["Your avatar (bottom-left)", "Friends", "Add Friend", "Copy my Trainer Code"],
-    setup2: "Enter your name and code",
     tNameExact: "Trainer name, exactly as in the game",
     paste: "Paste",
     setup3: "Save your recovery code",
@@ -886,6 +988,22 @@ const T = {
     recoverIntro: "Enter your trainer code and the recovery code you saved. Your trainer name and nominations move to this phone.",
     mineOnly: "Show only mine",
     noMatch: "Nothing matches. Try another word or filter.",
+    g1: "Open Pokémon GO and tap your avatar at the bottom-left of the map.",
+    g2: "Tap the FRIENDS tab at the top.",
+    g3: "Tap ADD FRIEND.",
+    g4: "Tap the copy icon right next to your code. Don't tap the circular arrow: it changes your code.",
+    gotCode: "I've copied my code",
+    gPrevL: "Previous step",
+    gNextL: "Next step",
+    pauseL: "Pause",
+    playL: "Play",
+    welcomeTitle: "Welcome! First, your trainer name",
+    welcomeNote: "It shows on the nominations you share in the Library. No login, about a minute.",
+    welcomeBar: "Get started",
+    skip: "Skip",
+    startChecking: "Start checking nominations",
+    setup2: "Paste your code, then your name",
+    setup1: "Copy your trainer code in Pokémon GO",
     errors: {
       trainer_not_found: "No trainer with that name.",
       not_admin: "Admin key not accepted. Sign in again.",
@@ -1006,9 +1124,6 @@ const T = {
     own3: "Lampirkan foto, tampal, hantar",
     own3n: "Kemudian salin tajuk, penerangan dan maklumat sokongan yang ditulis ke dalam Wayfarer.",
     setupIntro: "Tambah nama jurulatih supaya pencalonan yang anda kongsi membawa nama anda. Tiada log masuk, kira-kira seminit.",
-    setup1: "Salin kod jurulatih dalam Pokémon GO",
-    setupPath: ["Avatar anda (kiri bawah)", "Friends", "Add Friend", "Copy my Trainer Code"],
-    setup2: "Masukkan nama dan kod",
     tNameExact: "Nama jurulatih, sama seperti dalam permainan",
     paste: "Tampal",
     setup3: "Simpan kod pemulihan",
@@ -1055,6 +1170,22 @@ const T = {
     recoverIntro: "Masukkan kod jurulatih dan kod pemulihan yang anda simpan. Nama jurulatih dan pencalonan anda akan dipindahkan ke telefon ini.",
     mineOnly: "Tunjuk milik saya sahaja",
     noMatch: "Tiada yang sepadan. Cuba perkataan atau penapis lain.",
+    g1: "Buka Pokémon GO dan ketik avatar anda di kiri bawah peta.",
+    g2: "Ketik tab FRIENDS di bahagian atas.",
+    g3: "Ketik ADD FRIEND.",
+    g4: "Ketik ikon salin betul-betul di sebelah kod anda. Jangan ketik anak panah bulat: ia menukar kod anda.",
+    gotCode: "Saya sudah salin kod",
+    gPrevL: "Langkah sebelum",
+    gNextL: "Langkah seterusnya",
+    pauseL: "Jeda",
+    playL: "Main",
+    welcomeTitle: "Selamat datang! Mula-mula, nama jurulatih anda",
+    welcomeNote: "Ia dipaparkan pada pencalonan yang anda kongsi dalam Pustaka. Tiada log masuk, kira-kira seminit.",
+    welcomeBar: "Mula",
+    skip: "Langkau",
+    startChecking: "Mula semak pencalonan",
+    setup2: "Tampal kod, kemudian nama anda",
+    setup1: "Salin kod jurulatih dalam Pokémon GO",
     errors: {
       trainer_not_found: "Tiada jurulatih dengan nama itu.",
       not_admin: "Kunci admin tidak diterima. Log masuk semula.",
@@ -1175,9 +1306,6 @@ const T = {
     own3: "附上照片、粘贴、发送",
     own3n: "然后把它写的标题、描述和补充信息复制到 Wayfarer。",
     setupIntro: "添加训练师名称，你分享的提名就会显示它。无需登录，大约一分钟。",
-    setup1: "在 Pokémon GO 中复制你的训练师代码",
-    setupPath: ["你的头像（左下角）", "Friends 好友", "Add Friend 添加好友", "Copy my Trainer Code 复制代码"],
-    setup2: "输入名称和代码",
     tNameExact: "训练师名称，与游戏中完全一致",
     paste: "粘贴",
     setup3: "保存你的恢复码",
@@ -1224,6 +1352,22 @@ const T = {
     recoverIntro: "输入你的训练师代码和保存的恢复码。你的训练师名称和提名会转到这部手机。",
     mineOnly: "只看我的",
     noMatch: "没有匹配的结果，换个词或筛选试试。",
+    g1: "打开 Pokémon GO，点击地图左下角的头像。",
+    g2: "点击顶部的 FRIENDS（好友）标签。",
+    g3: "点击 ADD FRIEND（添加好友）。",
+    g4: "点击代码旁边的复制图标。不要点圆形箭头：它会更换你的代码。",
+    gotCode: "我已复制代码",
+    gPrevL: "上一步",
+    gNextL: "下一步",
+    pauseL: "暂停",
+    playL: "播放",
+    welcomeTitle: "欢迎！先设置你的训练师名称",
+    welcomeNote: "它会显示在你分享到资料库的提名上。无需登录，大约一分钟。",
+    welcomeBar: "开始",
+    skip: "跳过",
+    startChecking: "开始检查提名",
+    setup2: "粘贴代码，再填写名称",
+    setup1: "在 Pokémon GO 中复制你的训练师代码",
     errors: {
       trainer_not_found: "找不到该名称的训练师。",
       not_admin: "管理员密钥无效，请重新登录。",
@@ -1263,15 +1407,6 @@ function render() {
       `<input type="radio" id="${q}-${v}" name="${q}" value="${v}" ${cur === v ? "checked" : ""}><label for="${q}-${v}">${t(v)}</label>`).join("");
   });
   if (lastResult) paintVerdict(lastResult, false);
-  const path = $("setupPath");
-  if (path) {
-    path.replaceChildren();
-    t("setupPath").forEach((step, i) => {
-      const g = document.createElement("i"); g.className = "pstep";
-      if (i) g.insertAdjacentHTML("beforeend", '<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>');
-      const sp = document.createElement("span"); sp.textContent = step; g.appendChild(sp); path.appendChild(g);
-    });
-  }
   if (typeof spSub !== "undefined" && !$("settingsPage").hidden) renderSettings();
   if (typeof currentTab !== "undefined") {
     if (currentTab === "library" && $("detailView").hidden) applyFilter();
@@ -1766,7 +1901,9 @@ $("tRegister").onclick = async () => {
     const r = await api("/api/trainer", { name: $("tNameIn").value.trim(), code: $("tCodeIn").value });
     $("tForm").hidden = true;
     $("tRecoveryCode").textContent = r.recovery; $("tRecovery").hidden = false;
-    await loadMe(); renderSettings(); $("spTitle").textContent = t("addTrainer");
+    setOnboarded(); guideStop();
+    await loadMe(); renderSettings(); if (!welcomeMode) $("spTitle").textContent = t("addTrainer");
+    $("welcomeDone").hidden = !welcomeMode;
     if (mineOn) loadMine();
   } catch (e) { note("tMsg", errText(e), true); }
 };
@@ -1831,7 +1968,8 @@ function recoveryBlock(container, code, whoLine, note2) {
   container.hidden = false;
 }
 function renderSettings() {
-  $("spTitle").textContent = t(titleFor(spSub));
+  $("spTitle").textContent = welcomeMode ? t("welcomeBar") : t(titleFor(spSub));
+  $("spBack").querySelector("span").textContent = welcomeMode ? t("skip") : t("back");
   $("sp-list").hidden = !!spSub;
   SUBS.forEach(x => $("sp-" + x).hidden = spSub !== x);
   const av = $("spAvatar");
@@ -1851,9 +1989,11 @@ function go(sub) {
   if (sub === "edit") { $("mName").value = me ? me.name : ""; $("mCode").value = ""; }
   if (sub === "adminLogin") $("adminKeyIn").value = "";
   if (sub === "adminReset") $("resetName").value = "";
-  if (sub === "setup") { $("tForm").hidden = false; $("tRecovery").hidden = true; note("tMsg", ""); $("tNameIn").value = ""; $("tCodeIn").value = ""; }
+  if (sub === "setup") { $("tForm").hidden = false; $("tRecovery").hidden = true; $("welcomeDone").hidden = true; note("tMsg", ""); $("tNameIn").value = ""; $("tCodeIn").value = ""; }
+  $("welcomeHead").hidden = !welcomeMode; $("setupIntroP").hidden = welcomeMode;
   if (sub === "recover") { $("tRcCode").value = ""; $("tRcKey").value = ""; note("rcMsg", ""); }
   renderSettings();
+  if (sub === "setup") guideStart(); else guideStop();
   if (sub) { toTop(); requestAnimationFrame(toTop); } else window.scrollTo(0, spScroll);
   const first = sub && $("sp-" + sub).querySelector("input, button");
   if (first) setTimeout(() => first.focus({ preventScroll: true }), 50);
@@ -1861,7 +2001,8 @@ function go(sub) {
 let pageScroll = 0;
 try { history.scrollRestoration = "manual"; } catch {}
 function toTop() { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }
-function openSettings(sub) {
+function openSettings(sub, opts) {
+  welcomeMode = !!(opts && opts.welcome);
   pageScroll = window.scrollY;
   document.body.classList.add("in-settings"); $("settingsPage").hidden = false;
   void document.body.offsetHeight;          // let the shorter page lay out before scrolling
@@ -1871,6 +2012,7 @@ function openSettings(sub) {
   try { history.pushState({ settings: 1 }, "", "#settings"); } catch {}
 }
 function hideSettings() {
+  guideStop(); welcomeMode = false;
   document.body.classList.remove("in-settings"); $("settingsPage").hidden = true; spSub = null;
   window.scrollTo({ top: pageScroll }); requestAnimationFrame(placeFab);
 }
@@ -1879,7 +2021,7 @@ function closeSettings() {
 }
 window.addEventListener("popstate", () => { if (!$("settingsPage").hidden) hideSettings(); });
 document.querySelectorAll("[data-open-settings]").forEach(b => b.onclick = () => openSettings());
-$("spBack").onclick = () => { if (spSub) go(null); else closeSettings(); };
+$("spBack").onclick = () => { if (welcomeMode) finishWelcome(); else if (spSub) go(null); else closeSettings(); };
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
   go(b.dataset.go);
 });
@@ -1963,7 +2105,66 @@ if ("ResizeObserver" in window) {
 }
 document.addEventListener("click", () => requestAnimationFrame(placeFab), true);
 
+
+// ---- Trainer code walkthrough (animated) ----
+const G = { i: 0, playing: !matchMedia("(prefers-reduced-motion: reduce)").matches, token: 0, timers: [] };
+function gClear() { G.timers.forEach(clearTimeout); G.timers = []; G.token++; }
+function gLater(fn, ms) { const tok = G.token; G.timers.push(setTimeout(() => { if (tok === G.token) fn(); }, ms)); }
+function gTargetPos(i) {
+  const scene = document.querySelector(`.gscene[data-scene="${i}"]`), tgt = scene.querySelector("[data-target]");
+  // layout position inside the scene (ignores the slide-in transform)
+  let x = tgt.offsetWidth / 2, y = tgt.offsetHeight / 2, n = tgt;
+  while (n && n !== scene) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+  return { x, y, tgt };
+}
+function gShow(i) {
+  gClear();
+  G.i = (i + 4) % 4;
+  document.querySelectorAll(".gscene").forEach(sc => sc.classList.toggle("on", +sc.dataset.scene === G.i));
+  document.querySelectorAll(".gscreen [data-target]").forEach(x => x.classList.remove("pressed"));
+  $("gToast").classList.remove("show");
+  document.querySelectorAll("#gDots button").forEach(b => { if (+b.dataset.g === G.i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  const cap = $("gCap"); cap.replaceChildren(el("b", null, `${G.i + 1} / 4`), document.createTextNode(t("g" + (G.i + 1))));
+  const f = $("gFinger"); f.classList.remove("tap");
+  const p = gTargetPos(G.i);
+  if (!G.playing) { f.style.left = p.x + "px"; f.style.top = p.y + "px"; p.tgt.classList.add("pressed"); return; }
+  f.style.transition = "none"; f.style.left = "60%"; f.style.top = "112%"; void f.offsetWidth; f.style.transition = "";
+  gLater(() => { f.style.left = p.x + "px"; f.style.top = p.y + "px"; }, 380);
+  gLater(() => {
+    f.classList.add("tap"); p.tgt.classList.add("pressed");
+    if (G.i === 3) $("gToast").classList.add("show");
+  }, 1250);
+  gLater(() => f.classList.remove("tap"), 1500);
+  gLater(() => gShow(G.i + 1), G.i === 3 ? 3600 : 2300);
+}
+function gPaintPlay() {
+  $("gPlayIcon").setAttribute("href", G.playing ? "#i-pause" : "#i-play");
+  $("gPlayL").textContent = G.playing ? t("pauseL") : t("playL");
+}
+function guideStart() { gPaintPlay(); requestAnimationFrame(() => gShow(0)); }
+function guideStop() { gClear(); }
+$("gPrev").onclick = () => { G.playing = false; gPaintPlay(); gShow(G.i - 1); };
+$("gNext").onclick = () => { G.playing = false; gPaintPlay(); gShow(G.i + 1); };
+$("gPlay").onclick = () => { G.playing = !G.playing; gPaintPlay(); gShow(G.playing ? G.i : G.i); };
+document.querySelectorAll("#gDots button").forEach(b => { b.setAttribute("aria-label", `${+b.dataset.g + 1} / 4`); b.onclick = () => { G.playing = false; gPaintPlay(); gShow(+b.dataset.g); }; });
+$("gCopied").onclick = async () => {
+  guideStop();
+  $("tCodeIn").scrollIntoView({ behavior: "smooth", block: "center" });
+  await $("tPaste").onclick();
+  setTimeout(() => ($("tCodeIn").value ? $("tNameIn") : $("tCodeIn")).focus({ preventScroll: true }), 350);
+};
+
+// ---- First visit: lead new users to set up their trainer name ----
+let welcomeMode = false;
+function onboarded() { try { return localStorage.getItem("wfOnboarded") === "1"; } catch { return true; } }
+function setOnboarded() { try { localStorage.setItem("wfOnboarded", "1"); } catch {} }
+function finishWelcome() { setOnboarded(); welcomeMode = false; closeSettings(); }
+$("welcomeDone").onclick = finishWelcome;
+
 // ---- Start ----
+loadMe().then(() => {
+  if (!me && !onboarded() && !location.hash) openSettings("setup", { welcome: true });
+});
 checkAdmin().then(() => { $("fabDot").hidden = !isAdmin; });
 loadMe();
 {
