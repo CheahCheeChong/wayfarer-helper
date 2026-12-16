@@ -437,15 +437,15 @@
   .anon-choice { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
   .anon-choice .btn { min-height: 48px; font-size: 1rem; }
   .anon-choice .note { margin: 8px 2px 0; text-align: center; }
-  .hint { position: fixed; right: 16px; bottom: calc(var(--fab-lift, 0px) + 82px + env(safe-area-inset-bottom)); z-index: 21; max-width: min(300px, calc(100vw - 32px)); display: flex; align-items: flex-start; gap: 8px; background: var(--ink); color: #fff; padding: 12px 10px 12px 14px; border-radius: 14px; font-size: .9375rem; line-height: 1.4; box-shadow: 0 8px 22px rgba(22, 37, 74, .3); animation: hintIn .4s cubic-bezier(.16, 1, .3, 1); }
-  .hint::after { content: ""; position: absolute; right: 20px; bottom: -7px; width: 14px; height: 14px; background: var(--ink); transform: rotate(45deg); border-radius: 2px; }
-  .hint-x { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; display: grid; place-items: center; cursor: pointer; }
-  .hint-x .icon { width: 14px; height: 14px; }
+  .anon-toast { position: fixed; right: 16px; bottom: calc(var(--fab-lift, 0px) + 82px + env(safe-area-inset-bottom)); z-index: 21; max-width: min(300px, calc(100vw - 32px)); display: flex; align-items: flex-start; gap: 8px; background: var(--ink); color: #fff; padding: 12px 10px 12px 14px; border-radius: 14px; font-size: .9375rem; line-height: 1.4; box-shadow: 0 8px 22px rgba(22, 37, 74, .3); animation: hintIn .4s cubic-bezier(.16, 1, .3, 1); }
+  .anon-toast::after { content: ""; position: absolute; right: 20px; bottom: -7px; width: 14px; height: 14px; background: var(--ink); transform: rotate(45deg); border-radius: 2px; }
+  .anon-toast .hint-x { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; display: grid; place-items: center; cursor: pointer; }
+  .anon-toast .hint-x .icon { width: 14px; height: 14px; }
   @keyframes hintIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   .fab.pulse { animation: fabPulse 1.2s cubic-bezier(.16, 1, .3, 1) 2; }
   @keyframes fabPulse { 0% { box-shadow: 0 0 0 0 rgba(179, 38, 30, .55), 0 6px 18px rgba(22, 37, 74, .28); } 100% { box-shadow: 0 0 0 16px rgba(179, 38, 30, 0), 0 6px 18px rgba(22, 37, 74, .28); } }
-  body.in-settings .hint { display: none !important; }
-  @media (prefers-reduced-motion: reduce) { .hint, .fab.pulse { animation: none; } }
+  body.in-settings .anon-toast { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { .anon-toast, .fab.pulse { animation: none; } }
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) { .postmark.strike, .postmark.pending svg, .spinner { animation: none; } }
 </style>
@@ -696,7 +696,7 @@
 <footer data-t="footer"></footer>
 
 
-<div class="hint" id="anonHint" role="status" hidden><span data-t="anonHint"></span><button type="button" class="hint-x" id="anonHintX"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only" data-t="close"></span></button></div>
+<div class="anon-toast" id="anonHint" role="status" hidden><span data-t="anonHint"></span><button type="button" class="hint-x" id="anonHintX"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only" data-t="close"></span></button></div>
 <button type="button" class="fab" data-open-settings aria-label="Settings"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg><span class="dot" id="fabDot" hidden></span></button>
 
 <section id="settingsPage" class="spage" hidden aria-labelledby="spTitle">
@@ -945,7 +945,7 @@
 </section>
 
 <script>
-const APP_VERSION = "2026-12-16.5";
+const APP_VERSION = "2026-12-16.6";
 // API location. Leave empty when the Worker serves this page (the default setup).
 const WORKER_URL = "";
 
