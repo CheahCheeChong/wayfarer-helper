@@ -339,6 +339,12 @@
   .spbar-in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
   .spback { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px 0 4px; border: 0; background: transparent; color: #fff; font-weight: 600; font-size: 1rem; cursor: pointer; border-radius: 10px; }
   .spback .icon { transform: rotate(180deg); }
+  .sp-spacer { display: block; width: 64px; }
+  #spLangs { display: none; }
+  /* First visit: language choice sits in the bar (the page header is covered); the welcome card carries the title */
+  .spage.welcome-mode #spLangs { display: flex; }
+  .spage.welcome-mode #spTitle { visibility: hidden; }
+  .spage.welcome-mode .sp-spacer { display: none; }
   .spbar h2 { font: 600 1.0625rem/1.2 var(--ui); margin: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .spbody { max-width: 560px; margin: 0 auto; padding: 16px 16px calc(28px + env(safe-area-inset-bottom)); }
   .idcard { display: flex; align-items: center; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; margin-bottom: 18px; }
@@ -380,6 +386,46 @@
   .sp-foot { text-align: center; font-size: .75rem; color: var(--ink-2); margin: 10px 0 0; }
 
   /* Trainer code walkthrough */
+  /* ---- Welcome screen 1: map background (day 07:00–18:59 local time, night otherwise) ---- */
+  body.in-intro { overflow: hidden; }
+  body.in-intro > header, body.in-intro > main, body.in-intro > footer, body.in-intro .fab, body.in-intro .anon-toast { display: none !important; }
+  .wintro { position: fixed; inset: 0; z-index: 30; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .wintro.day { background: var(--ground); color: var(--ink); }
+  .wintro.night { background: radial-gradient(120% 60% at 50% 25%, #22366A, var(--ink) 60%, #0E1835); color: #fff; }
+  .wi-bg { position: fixed; inset: 0; pointer-events: none; }
+  .wi-bg svg { width: 100%; height: 100%; display: block; }
+  .wi-in { position: relative; min-height: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 18px); }
+  .wi-top { display: flex; justify-content: flex-end; }
+  .wintro.day .langs { border-color: var(--line); background: #fff; }
+  .wintro.day .langs button { color: var(--ink-2); }
+  .wintro.day .langs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .wintro.night .langs { background: var(--ink); }
+  .wdots { display: flex; gap: 6px; justify-content: center; margin: 14px 0 6px; }
+  .wdots i { width: 8px; height: 8px; border-radius: 9px; background: #C3CEDD; }
+  .wdots i.on { width: 22px; background: var(--ink); }
+  .wintro.night .wdots i { background: #ffffff55; } .wintro.night .wdots i.on { background: #fff; }
+  .wi-hero { text-align: center; margin-top: 14px; }
+  .wi-hero img { border-radius: 22px; box-shadow: 0 8px 24px #16254A40; }
+  .wintro.night .wi-hero img { box-shadow: 0 8px 28px #0008; }
+  .wi-hero h1 { font: 600 2.375rem/1.02 var(--mark); letter-spacing: .01em; margin: 18px auto 10px; max-width: 16ch; text-wrap: balance; word-break: keep-all; }
+  .wi-hero p { margin: 0 auto; max-width: 30ch; font-size: .9375rem; line-height: 1.45; color: var(--ink-2); }
+  .wintro.night .wi-hero p { color: #C9D4EA; }
+  .wi-points { list-style: none; margin: 26px 0 0; padding: 14px; display: grid; gap: 12px; border-radius: 16px; }
+  .wintro.day .wi-points { background: #ffffffdd; border: 1px solid var(--line); }
+  .wi-points li { display: flex; gap: 12px; align-items: center; font-weight: 600; font-size: .96875rem; line-height: 1.3; }
+  .wi-ic { flex: none; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: var(--red); background: #fff; border: 1px solid var(--line); }
+  .wintro.night .wi-ic { background: #ffffff14; color: #fff; border-color: #ffffff33; }
+  .wi-foot { margin-top: auto; padding-top: 28px; display: grid; gap: 6px; }
+  .wi-go { min-height: 54px; font-size: 1.0625rem; box-shadow: 0 6px 18px #B3261E55; }
+  .wi-skip { min-height: 44px; justify-self: center; color: inherit; opacity: .8; }
+  @media (prefers-reduced-motion: no-preference) {
+    .wintro:not([hidden]) .wi-in > * { animation: wiUp .5s cubic-bezier(.16,1,.3,1) both; }
+    .wintro .wi-in > :nth-child(3) { animation-delay: .06s; } .wintro .wi-in > :nth-child(4) { animation-delay: .12s; } .wintro .wi-in > :nth-child(5) { animation-delay: .18s; }
+    @keyframes wiUp { from { opacity: 0; transform: translateY(10px); } }
+  }
+  /* ---- Welcome screen 2: the full setup steps with the walkthrough playing ---- */
+  .welcome .wdots { justify-content: flex-start; margin: 0 0 12px; }
   .welcome { margin: 0 0 12px; }
   .welcome h2 { font: 600 1.375rem/1.25 var(--ui); margin: 0 0 6px; }
   .welcome p { margin: 0; color: var(--ink-2); font-size: .9375rem; }
@@ -740,11 +786,34 @@
 <div class="anon-toast" id="anonHint" role="status" hidden><span data-t="anonHint"></span><button type="button" class="hint-x" id="anonHintX"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only" data-t="close"></span></button></div>
 <button type="button" class="fab" data-open-settings aria-label="Settings"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg><span class="dot" id="fabDot" hidden></span></button>
 
+<section id="welcomeIntro" class="wintro" hidden aria-labelledby="wiTitle">
+  <div class="wi-bg" id="wiBg" aria-hidden="true"></div>
+  <div class="wi-in">
+    <div class="wi-top"><span class="langs" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ms">BM</button><button type="button" data-lang="zh">中文</button></span></div>
+    <div class="wdots" aria-hidden="true"><i class="on"></i><i></i></div>
+    <div class="wi-hero">
+      <img src="/icon-192.png" alt="" width="96" height="96">
+      <h1 id="wiTitle" data-t="introName"></h1>
+      <p data-t="introTag"></p>
+    </div>
+    <ul class="wi-points">
+      <li><span class="wi-ic"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></span><span data-t="intro1"></span></li>
+      <li><span class="wi-ic"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></span><span data-t="intro2"></span></li>
+      <li><span class="wi-ic"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span><span data-t="intro3"></span></li>
+    </ul>
+    <div class="wi-foot">
+      <button type="button" class="btn btn-primary wi-go" id="wiStart" data-t="getStarted"></button>
+      <button type="button" class="linkbtn wi-skip" id="wiSkip" data-t="skipForNow"></button>
+    </div>
+  </div>
+</section>
+
 <section id="settingsPage" class="spage" hidden aria-labelledby="spTitle">
   <div class="spbar"><div class="spbar-in">
     <button type="button" class="spback" id="spBack"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg><span data-t="back"></span></button>
     <h2 id="spTitle"></h2>
-    <span style="width:64px" aria-hidden="true"></span>
+    <span class="spbar-end"><span class="sp-spacer" aria-hidden="true"></span>
+      <span class="langs" id="spLangs" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ms">BM</button><button type="button" data-lang="zh">中文</button></span></span>
   </div></div>
   <div class="spbody">
 
@@ -794,6 +863,7 @@
       <div class="sub-card">
         <div id="tForm">
           <div class="welcome" id="welcomeHead" hidden>
+            <div class="wdots" aria-hidden="true"><i></i><i class="on"></i></div>
             <h2 data-t="welcomeTitle"></h2>
             <p data-t="welcomeNote"></p>
           </div>
@@ -999,7 +1069,7 @@
 </section>
 
 <script>
-const APP_VERSION = "2026-12-16.15";
+const APP_VERSION = "2026-12-16.18";
 // API location. Leave empty when the Worker serves this page (the default setup).
 const WORKER_URL = "";
 
@@ -1183,8 +1253,15 @@ const T = {
     gNextL: "Next step",
     pauseL: "Pause",
     playL: "Play",
-    welcomeTitle: "Welcome! First, your trainer name",
-    welcomeNote: "It shows on the nominations you share in the Library. No login, about a minute.",
+    welcomeTitle: "Your trainer name",
+    introName: "Wayfarer Nomination Helper",
+    introTag: "A free tool from our Pokémon GO community for PokéStop nominations.",
+    intro1: "Check a spot before you nominate",
+    intro2: "Get an honest draft to copy",
+    intro3: "Learn from others\u2019 results",
+    getStarted: "Get started",
+    skipForNow: "Skip for now",
+    welcomeNote: "Optional \u00b7 about a minute. It shows on the nominations you share.",
     welcomeBar: "Get started",
     skip: "Skip",
     startChecking: "Start checking nominations",
@@ -1404,8 +1481,15 @@ const T = {
     gNextL: "Langkah seterusnya",
     pauseL: "Jeda",
     playL: "Main",
-    welcomeTitle: "Selamat datang! Mula-mula, nama jurulatih anda",
-    welcomeNote: "Ia dipaparkan pada pencalonan yang anda kongsi dalam Pustaka. Tiada log masuk, kira-kira seminit.",
+    welcomeTitle: "Nama jurulatih anda",
+    introName: "Wayfarer Nomination Helper",
+    introTag: "Alat percuma daripada komuniti Pokémon GO kita untuk pencalonan PokéStop.",
+    intro1: "Semak lokasi sebelum mencalonkan",
+    intro2: "Dapatkan draf jujur untuk disalin",
+    intro3: "Belajar daripada keputusan orang lain",
+    getStarted: "Mula",
+    skipForNow: "Langkau dahulu",
+    welcomeNote: "Pilihan \u00b7 kira-kira seminit. Ia dipaparkan pada pencalonan yang anda kongsi.",
     welcomeBar: "Mula",
     skip: "Langkau",
     startChecking: "Mula semak pencalonan",
@@ -1625,8 +1709,15 @@ const T = {
     gNextL: "下一步",
     pauseL: "暂停",
     playL: "播放",
-    welcomeTitle: "欢迎！先设置你的训练师名称",
-    welcomeNote: "它会显示在你分享到资料库的提名上。无需登录，大约一分钟。",
+    welcomeTitle: "你的训练师名称",
+    introName: "Wayfarer 提名助手",
+    introTag: "我们 Pokémon GO 社区的免费工具，帮你提名 PokéStop。",
+    intro1: "提名前先检查地点",
+    intro2: "获得可直接复制的诚实草稿",
+    intro3: "向别人的结果学习",
+    getStarted: "开始",
+    skipForNow: "先跳过",
+    welcomeNote: "可选 · 大约一分钟。它会显示在你分享的提名上。",
     welcomeBar: "开始",
     skip: "跳过",
     startChecking: "开始检查提名",
@@ -1672,7 +1763,16 @@ const T = {
 
 const $ = id => document.getElementById(id);
 let lang = "en";
-try { const saved = localStorage.getItem("wfLang"); if (T[saved]) lang = saved; } catch {}
+// First visit: follow the phone's language (Malay → BM, Chinese → 中文); a choice made here is remembered
+try {
+  const saved = localStorage.getItem("wfLang");
+  if (T[saved]) lang = saved;
+  else {
+    const pref = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]).map(x => String(x).toLowerCase());
+    const hit = pref.map(x => x.startsWith("ms") || x.startsWith("id") ? "ms" : x.startsWith("zh") ? "zh" : x.startsWith("en") ? "en" : "").find(Boolean);
+    if (hit) lang = hit;
+  }
+} catch {}
 let photo = null, photoUrl = "", lastResult = null, ticker = null;
 const t = k => T[lang][k];
 
@@ -2404,7 +2504,8 @@ function recoveryBlock(container, code, whoLine, note2) {
 }
 function renderSettings() {
   $("spTitle").textContent = welcomeMode ? t("welcomeBar") : t(titleFor(spSub));
-  $("spBack").querySelector("span").textContent = welcomeMode ? t("later") : t("back");
+  $("settingsPage").classList.toggle("welcome-mode", welcomeMode);
+  $("spBack").querySelector("span").textContent = t("back");
   $("sp-list").hidden = !!spSub;
   SUBS.forEach(x => $("sp-" + x).hidden = spSub !== x);
   const av = $("spAvatar");
@@ -2470,7 +2571,7 @@ function closeSettings() {
 }
 window.addEventListener("popstate", () => { if (!$("settingsPage").hidden) hideSettings(); });
 document.querySelectorAll("[data-open-settings]").forEach(b => b.onclick = () => openSettings());
-$("spBack").onclick = () => { if (welcomeMode) { laterThisVisit(); finishWelcome(); } else if (spSub) go(null); else closeSettings(); };
+$("spBack").onclick = () => { if (welcomeMode) { finishWelcome(); setTimeout(showIntro, 60); } else if (spSub) go(null); else closeSettings(); };
 document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
   go(b.dataset.go);
 });
@@ -2636,13 +2737,43 @@ $("stayAnonBtn").onclick = () => {
   setTimeout(showAnonHint, 350);
 };
 
+// ---- Welcome screen 1 (what this is), with a day or night map behind it ----
+// Abstract streets and pins, drawn here (not a real place). Pins stay near the edges, clear of the text.
+function wiMap(night) {
+  let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const W = Math.max(320, Math.round(innerWidth)), H = Math.max(560, Math.round(innerHeight)), street = night ? "#8FA6D6" : "#AFC1DA", op = night ? .22 : .8;
+  let d = "";
+  for (let i = 0; i < 9; i++) { const y = r() * H; d += `<path stroke-width="${r() < .3 ? 7 : 3}" d="M-20 ${y} C 130 ${y + r() * 120 - 60}, 260 ${y + r() * 120 - 60}, ${W + 20} ${y + r() * 80 - 40}"/>`; }
+  for (let i = 0; i < 7; i++) { const x = r() * W; d += `<path stroke-width="${r() < .3 ? 7 : 3}" d="M${x} -20 C ${x + r() * 90 - 45} 280, ${x + r() * 90 - 45} 560, ${x + r() * 60 - 30} ${H + 20}"/>`; }
+  d += `<path stroke-width="18" opacity=".6" d="M-20 ${H * .83} C ${W * .26} ${H * .77} ${W * .56} ${H * .9} ${W + 20} ${H * .82}"/>`;
+  // pins only beside the icon (the text below spans the full width)
+  const pins = [[W * .12, H * .15, 1], [W * .9, H * .19, .8], [W * .87, H * .3, .9], [W * .1, H * .29, .8]]
+    .map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})" opacity="${night ? .95 : .55}"><circle r="22" fill="#B3261E" opacity=".14"/><path d="M0 12C-4 6-9 2-9-4a9 9 0 0 1 18 0c0 6-5 10-9 16z" fill="#B3261E"/><circle cy="-4" r="3.4" fill="#fff"/></g>`).join("");
+  const fade = night ? "" : `<defs><radialGradient id="wiFade" cx="50%" cy="36%" r="60%"><stop offset="40%" stop-color="#E8EFF6"/><stop offset="70%" stop-color="#E8EFF6" stop-opacity=".75"/><stop offset="100%" stop-color="#E8EFF6" stop-opacity="0"/></radialGradient></defs>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${fade}<g fill="none" stroke="${street}" stroke-linecap="round" opacity="${op}">${d}</g>${night ? "" : `<rect width="${W}" height="${H}" fill="url(#wiFade)"/>`}${pins}</svg>`;
+}
+function showIntro() {
+  const h = new Date().getHours(), night = h < 7 || h >= 19;   // the phone's own clock
+  const w = $("welcomeIntro");
+  w.classList.toggle("night", night); w.classList.toggle("day", !night);
+  $("wiBg").innerHTML = wiMap(night);
+  w.hidden = false; document.body.classList.add("in-intro"); w.scrollTop = 0;
+  try { document.querySelector('meta[name="theme-color"]').setAttribute("content", night ? "#16254A" : "#E8EFF6"); } catch {}
+}
+function hideIntro() {
+  $("welcomeIntro").hidden = true; document.body.classList.remove("in-intro");
+  try { document.querySelector('meta[name="theme-color"]').setAttribute("content", "#16254A"); } catch {}
+}
+$("wiStart").onclick = () => { hideIntro(); openSettings("setup", { welcome: true }); };
+$("wiSkip").onclick = () => { laterThisVisit(); hideIntro(); requestAnimationFrame(placeFab); };
+
 // ---- Start ----
 const sharedId = (location.hash.match(/^#n\/([a-f0-9-]{36})$/) || [])[1] || null;
 $("appVersion").textContent = "Version " + APP_VERSION;
 loadMe().then(() => {
   if (me) return;
   // Someone opening a shared nomination link sees the nomination first, not the welcome
-  if (!choseAnon() && !saidLater() && !sharedId) openSettings("setup", { welcome: true });
+  if (!choseAnon() && !saidLater() && !sharedId) showIntro();
 });
 checkAdmin();
 {
