@@ -7,7 +7,8 @@
 const DEFAULTS = {
   GEMINI_MODEL: "gemini-flash-latest", // change in Settings > Variables if Google renames models
   DAILY_LIMIT: "5",                    // analyses per person (IP) per day
-  ALLOWED_ORIGINS: "",                 // empty = only this Worker's own page may call /analyze
+  ALLOWED_ORIGINS: "",
+  THINKING_LEVEL: "low",                // "low" is fastest; "default" lets the model decide                 // empty = only this Worker's own page may call /analyze
 };
 
 // Wayfarer text limits (check these against the current Wayfarer submission form)
@@ -102,13 +103,22 @@ export default {
       generationConfig: { temperature: 0.3, responseMimeType: "application/json", responseSchema: SCHEMA },
     };
 
+    // Less "thinking" = faster answers. If the model doesn't accept this setting, retry without it.
+    const thinking = String(cfg.THINKING_LEVEL || "low").toLowerCase();
+    const callGemini = (p) => fetch(apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+      body: JSON.stringify(p),
+    });
     let res;
     try {
-      res = await fetch(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify(payload),
-      });
+      if (thinking !== "off" && thinking !== "default") {
+        const fast = { ...payload, generationConfig: { ...payload.generationConfig, thinkingConfig: { thinkingLevel: thinking } } };
+        res = await callGemini(fast);
+        if (res.status === 400) res = await callGemini(payload);
+      } else {
+        res = await callGemini(payload);
+      }
     } catch {
       return json({ error: "ai_unreachable" }, 502);
     }

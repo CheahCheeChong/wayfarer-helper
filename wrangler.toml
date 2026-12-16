@@ -12,6 +12,7 @@ binding = "ASSETS"
 GEMINI_MODEL = "gemini-flash-latest" # use a current Flash model from Google AI Studio if this stops working
 DAILY_LIMIT = "5"                    # analyses per person per day (needs the KV block below)
 ALLOWED_ORIGINS = ""                 # empty = only this site may use the API
+THINKING_LEVEL = "low"               # "low" = faster answers; "default" lets the model decide
 
 # Per-person daily limit. Create a KV namespace in Cloudflare, paste its ID below,
 # then remove the # from the three lines.

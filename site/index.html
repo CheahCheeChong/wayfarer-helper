@@ -127,6 +127,8 @@ const T = {
     yes: "Yes", no: "No", unsure: "Not sure",
     analyze: "Analyze photo",
     analyzing: "Analyzing…",
+    progress: ["Looking at your photo…", "Checking Wayfarer criteria…", "Checking rejection rules…", "Writing your draft…", "Almost done…"],
+    progressNote: "This usually takes 10–20 seconds.",
     copyPrompt: "Copy prompt instead",
     copyPromptNote: "No quota left, or prefer your own AI app? Copy the prompt, then paste it with your photo into Gemini, ChatGPT or Claude.",
     promptCopied: "Prompt copied. Open your AI app, attach your photo and paste.",
@@ -166,6 +168,8 @@ const T = {
     yes: "Ya", no: "Tidak", unsure: "Tidak pasti",
     analyze: "Analisis foto",
     analyzing: "Sedang menganalisis…",
+    progress: ["Meneliti foto anda…", "Menyemak kriteria Wayfarer…", "Menyemak peraturan penolakan…", "Menulis draf anda…", "Hampir siap…"],
+    progressNote: "Biasanya mengambil masa 10–20 saat.",
     copyPrompt: "Salin prompt sahaja",
     copyPromptNote: "Kuota habis, atau lebih suka aplikasi AI sendiri? Salin prompt, kemudian tampal bersama foto anda dalam Gemini, ChatGPT atau Claude.",
     promptCopied: "Prompt disalin. Buka aplikasi AI anda, lampirkan foto dan tampal.",
@@ -217,17 +221,17 @@ function setLang(l) {
 $("lang-en").onclick = () => setLang("en");
 $("lang-ms").onclick = () => setLang("ms");
 
-// Photo: resize to max 1280px JPEG in the browser (also strips EXIF/GPS)
+// Photo: resize to max 1024px JPEG in the browser (also strips EXIF/GPS)
 $("drop").onclick = () => $("file").click();
 $("file").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   const img = new Image();
   img.onload = () => {
-    const max = 1280, s = Math.min(1, max / Math.max(img.width, img.height));
+    const max = 1024, s = Math.min(1, max / Math.max(img.width, img.height));
     const c = document.createElement("canvas");
     c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    const url = c.toDataURL("image/jpeg", 0.85);
+    const url = c.toDataURL("image/jpeg", 0.8);
     photo = { data: url.split(",")[1], mimeType: "image/jpeg" };
     $("preview").src = url; $("preview").classList.remove("hidden"); $("dropText").classList.add("hidden");
     URL.revokeObjectURL(img.src);
@@ -249,7 +253,12 @@ $("go").onclick = async () => {
   if (!photo) return msg(t("needPhoto"), true);
   const btn = $("go"); btn.disabled = true;
   btn.innerHTML = `<span class="spin"></span>${t("analyzing")}`;
-  msg("");
+  let step = 0;
+  msg(t("progress")[0] + " " + t("progressNote"));
+  const ticker = setInterval(() => {
+    step = Math.min(step + 1, t("progress").length - 1);
+    msg(t("progress")[step] + " " + t("progressNote"));
+  }, 4000);
   try {
     const r = await fetch(WORKER_URL.replace(/\/$/, "") + "/analyze", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -261,6 +270,8 @@ $("go").onclick = async () => {
   } catch (e) {
     msg((T[lang].errors[e.message] || T[lang].errors.default) + ` [${e.detail || e.message}]`, true);
   } finally {
+    clearInterval(ticker);
+    if (!$("msg").classList.contains("err")) msg("");
     btn.disabled = false; btn.innerHTML = `<span data-t="analyze">${t("analyze")}</span>`;
   }
 };
