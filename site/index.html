@@ -948,7 +948,7 @@
 </section>
 
 <script>
-const APP_VERSION = "2026-12-16.11";
+const APP_VERSION = "2026-12-16.12";
 // API location. Leave empty when the Worker serves this page (the default setup).
 const WORKER_URL = "";
 
@@ -1862,8 +1862,8 @@ function showTab(name, push) {
 
   document.querySelectorAll("[data-tab]").forEach(b => { if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (push !== false) { try { history.replaceState(null, "", name === "check" ? location.pathname : (mineOn ? "#mine" : "#library")); } catch {} }
-  window.scrollTo({ top: 0 });
   $("detailView").hidden = true;
+  scrollTopSoon();
   if (name === "library") { $("libList").hidden = false; applyFilter(); }
 }
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
@@ -1959,7 +1959,7 @@ async function openDetail(id, from) {
   detailId = id; detailFrom = from || "library"; detailScroll = window.scrollY;
   $("libraryTab").hidden = true; $("detailView").hidden = false;
   document.querySelector(".rule").hidden = true;
-  window.scrollTo(0, 0);
+  scrollTopSoon();
   const owner = detailFrom === "mine";
   $("dTitleH").textContent = t("loading");
   ["dReasonSec", "dTitleSec", "dDescSec", "dSuppSec", "dChecksSec"].forEach(x => $(x).hidden = true);
@@ -2168,7 +2168,6 @@ function renderSettings() {
   $("fabDot").hidden = !isAdmin;
 }
 function go(sub) {
-  if (!spSub && sub) spScroll = window.scrollY;
   spSub = sub;
   // fresh state every time a sub-page opens
   ["editMsg", "recMsg", "remMsg", "adminMsg", "resetMsg"].forEach(id => note(id, ""));
@@ -2186,13 +2185,22 @@ function go(sub) {
     $(sub === "edit" ? "guideSlotEdit" : "guideSlotSetup").appendChild($("guide"));
     guideStart();
   } else guideStop();
-  if (sub) { toTop(); requestAnimationFrame(toTop); } else window.scrollTo(0, spScroll);
-  const first = sub && $("sp-" + sub).querySelector("input, button");
-  if (first) setTimeout(() => first.focus({ preventScroll: true }), 50);
+  // Every Settings page (sub-page or back to the list) starts at the top.
+  scrollTopSoon();
+  // Focus only with a keyboard/mouse: on phones focusing a field pops the keyboard and Safari scrolls to it.
+  const first = sub && matchMedia("(hover: hover) and (pointer: fine)").matches && $("sp-" + sub).querySelector("input, button");
+  if (first) setTimeout(() => { first.focus({ preventScroll: true }); toTop(); }, 50);
 }
 let pageScroll = 0;
 try { history.scrollRestoration = "manual"; } catch {}
 function toTop() { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }
+// Safari can apply the scroll before the new page has laid out, so repeat it a few times.
+function scrollTopSoon() {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  void document.body.offsetHeight;
+  toTop(); requestAnimationFrame(() => { toTop(); requestAnimationFrame(toTop); });
+  setTimeout(toTop, 80); setTimeout(toTop, 250);
+}
 function openSettings(sub, opts) {
   welcomeMode = !!(opts && opts.welcome);
   pageScroll = window.scrollY;
@@ -2200,7 +2208,7 @@ function openSettings(sub, opts) {
   void document.body.offsetHeight;          // let the shorter page lay out before scrolling
   spSub = null; spScroll = 0; go(null);
   if (typeof sub === "string") go(sub);
-  toTop(); requestAnimationFrame(toTop); setTimeout(toTop, 80);
+  scrollTopSoon();
   try { history.pushState({ settings: 1 }, "", "#settings"); } catch {}
 }
 function hideSettings() {
