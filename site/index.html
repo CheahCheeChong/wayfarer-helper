@@ -332,6 +332,7 @@ const T = {
     analyze: "Check this nomination",
     progress: ["Looking at your photo…", "Checking Wayfarer criteria…", "Checking rejection rules…", "Writing your draft…", "Almost done…"],
     progressNote: "Usually 10–20 seconds",
+    slow: "Google is slow right now, still trying…",
     needPhoto: "Add a photo first.",
     strong: "Strong", possible: "Possible", unlikely: "Unlikely",
     strongSub: "Meets the criteria", possibleSub: "Could pass with fixes", unlikelySub: "Major problems",
@@ -351,6 +352,7 @@ const T = {
       daily_limit: "You've used today's checks. Try tomorrow, or use your own AI app.",
       ai_quota: "Today's free AI quota is used up. Try later, or use your own AI app.",
       ai_busy: "Google's AI is busy right now. Try again in a minute.",
+      ai_slow: "Google's AI is too slow right now. Try again later, or copy the prompt below.",
       server_not_configured: "The site's AI key isn't set up yet. Please tell the admin.",
       default: "Something went wrong. Try again, or use your own AI app."
     }
@@ -378,6 +380,7 @@ const T = {
     analyze: "Semak pencalonan ini",
     progress: ["Meneliti foto anda…", "Menyemak kriteria Wayfarer…", "Menyemak peraturan penolakan…", "Menulis draf anda…", "Hampir siap…"],
     progressNote: "Biasanya 10–20 saat",
+    slow: "Google lambat sekarang, masih mencuba…",
     needPhoto: "Tambah foto dahulu.",
     strong: "Kuat", possible: "Mungkin", unlikely: "Tipis",
     strongSub: "Memenuhi kriteria", possibleSub: "Boleh lulus jika dibaiki", unlikelySub: "Masalah besar",
@@ -397,6 +400,7 @@ const T = {
       daily_limit: "Semakan hari ini sudah habis. Cuba esok, atau guna aplikasi AI anda sendiri.",
       ai_quota: "Kuota AI percuma hari ini sudah habis. Cuba nanti, atau guna aplikasi AI anda sendiri.",
       ai_busy: "AI Google sedang sibuk. Cuba lagi sebentar lagi.",
+      ai_slow: "AI Google terlalu perlahan sekarang. Cuba nanti, atau salin prompt di bawah.",
       server_not_configured: "Kunci AI laman ini belum disediakan. Sila maklumkan kepada admin.",
       default: "Ada masalah. Cuba lagi, atau guna aplikasi AI anda sendiri."
     }
@@ -424,6 +428,7 @@ const T = {
     analyze: "检查这个提名",
     progress: ["正在查看照片…", "正在核对 Wayfarer 标准…", "正在核对拒绝规则…", "正在撰写草稿…", "快好了…"],
     progressNote: "通常需要 10–20 秒",
+    slow: "Google 目前较慢，仍在尝试…",
     needPhoto: "请先添加照片。",
     strong: "很有希望", possible: "有可能", unlikely: "希望不大",
     strongSub: "符合标准", possibleSub: "修改后可能通过", unlikelySub: "存在重大问题",
@@ -443,6 +448,7 @@ const T = {
       daily_limit: "今天的检查次数已用完。明天再试，或改用你自己的 AI 应用。",
       ai_quota: "今天的免费 AI 额度已用完。稍后再试，或改用你自己的 AI 应用。",
       ai_busy: "Google 的 AI 目前繁忙，请稍等一分钟后再试。",
+      ai_slow: "Google 的 AI 目前太慢。请稍后再试，或复制下方的提示词。",
       server_not_configured: "网站的 AI 密钥尚未设置，请通知管理员。",
       default: "出了点问题。请重试，或改用你自己的 AI 应用。"
     }
@@ -505,9 +511,11 @@ function setBusy(on) {
     b.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${t("progress")[0]}</span>`;
     let step = 0;
     msg(t("progressNote"));
+    const started = Date.now();
     ticker = setInterval(() => {
       step = Math.min(step + 1, t("progress").length - 1);
       b.lastElementChild.textContent = t("progress")[step];
+      if (Date.now() - started > 25000) msg(t("slow"));
     }, 4000);
   } else {
     clearInterval(ticker);
@@ -521,16 +529,20 @@ $("go").onclick = async () => {
   $("copyPrompt2").hidden = true;
   setBusy(true);
   try {
+    const ctrl = new AbortController();
+    const giveUp = setTimeout(() => ctrl.abort(), 65000);
     const r = await fetch(WORKER_URL.replace(/\/$/, "") + "/analyze", {
-      method: "POST", headers: { "Content-Type": "application/json" },
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
       body: JSON.stringify({ image: photo.data, mimeType: photo.mimeType, answers: answers(), lang })
     });
     const data = await r.json().catch(() => ({}));
+    clearTimeout(giveUp);
     if (!r.ok) { const e = new Error(data.error || "default"); e.detail = (data.error || "HTTP " + r.status) + (data.status ? " " + data.status : ""); throw e; }
     setBusy(false); msg("");
     showResult(data);
   } catch (e) {
     setBusy(false);
+    if (e.name === "AbortError") { e = new Error("ai_slow"); }
     msg((T[lang].errors[e.message] || T[lang].errors.default) + (e.detail ? ` [${e.detail}]` : ""), true);
     $("copyPrompt2").hidden = false;
   }

@@ -110,30 +110,48 @@ export default {
     if (fallback && fallback !== model) models.push(fallback);
     const busy = (st) => st === 500 || st === 503 || st === 504;
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    const callGemini = (m, useThinking) => {
+    // Time budget: the whole analysis gives up after ~50s; one slow attempt is cut at ~22s
+    // so the backup model still gets a turn.
+    const deadline = Date.now() + (parseInt(cfg.TOTAL_TIMEOUT_MS, 10) || 50000);
+    const perTry = parseInt(cfg.ATTEMPT_TIMEOUT_MS, 10) || 22000;
+    const left = () => deadline - Date.now();
+    const callGemini = async (m, useThinking) => {
       const p = useThinking
         ? { ...payload, generationConfig: { ...payload.generationConfig, thinkingConfig: { thinkingLevel: thinking } } }
         : payload;
-      return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify(p),
-      });
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), Math.max(1000, Math.min(perTry, left())));
+      try {
+        return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+          body: JSON.stringify(p),
+          signal: ctrl.signal,
+        });
+      } catch (e) {
+        if (ctrl.signal.aborted) return null; // timed out
+        throw e;
+      } finally {
+        clearTimeout(timer);
+      }
     };
-    let res;
+    let res = null, timedOut = false;
     try {
-      outer: for (let i = 0; i < models.length; i++) {
+      outer: for (let i = 0; i < models.length && left() > 3000; i++) {
         let useThinking = thinking !== "off" && thinking !== "default";
-        for (let attempt = 0; attempt < 2; attempt++) {
-          res = await callGemini(models[i], useThinking);
-          if (res.status === 400 && useThinking) { useThinking = false; res = await callGemini(models[i], false); }
-          if (!busy(res.status)) break outer;
-          if (attempt === 0) await sleep(1500);
+        for (let attempt = 0; attempt < 2 && left() > 3000; attempt++) {
+          let r = await callGemini(models[i], useThinking);
+          if (r && r.status === 400 && useThinking && left() > 3000) { useThinking = false; r = await callGemini(models[i], false); }
+          if (!r) { timedOut = true; continue outer; }   // slow: skip straight to the backup model
+          res = r;
+          if (!busy(r.status)) break outer;
+          if (attempt === 0 && left() > 8000) await sleep(1000);
         }
       }
     } catch {
       return json({ error: "ai_unreachable" }, 502);
     }
+    if (!res || (timedOut && busy(res.status))) return json({ error: "ai_slow" }, 504);
     if (res.status === 429) return json({ error: "ai_quota" }, 429);
     if (busy(res.status)) return json({ error: "ai_busy", status: res.status }, 503);
     if (!res.ok) return json({ error: "ai_error", status: res.status }, 502);
