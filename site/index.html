@@ -98,8 +98,17 @@
   .seg label { margin: 0; min-height: 48px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; font-weight: 500; font-size: .9375rem; cursor: pointer; background: #FAFCFE; text-align: center; padding: 4px; transition: background .15s, color .15s, border-color .15s; }
   .seg input:checked + label { background: var(--ink); color: #fff; border-color: var(--ink); }
   .seg input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .fallback { display: flex; align-items: center; gap: 10px; width: 100%; background: transparent; border: 1px dashed var(--line); border-radius: var(--r); padding: 12px 14px; text-align: left; color: var(--ink-2); font-size: .875rem; cursor: pointer; margin: 0 0 22px; }
-  .fallback strong { color: var(--ink); display: block; font-size: .9375rem; }
+  .fallback { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--r); padding: 12px 14px; text-align: left; color: var(--ink-2); font-size: .875rem; cursor: pointer; margin: 0 0 22px; transition: background .15s; }
+  .fallback:hover { background: #F3F6FA; }
+  .fallback .lead { width: 40px; height: 40px; border-radius: 10px; background: var(--ink); color: #fff; display: grid; place-items: center; flex: none; }
+  .fallback .lead .icon { width: 20px; height: 20px; }
+  .fallback .txt { flex: 1; }
+  .fallback strong { color: var(--ink); display: block; font-size: 1rem; }
+  .fallback .end { color: var(--ink); }
+  .fallback.done { background: var(--ink); }
+  .fallback.done strong, .fallback.done .txt, .fallback.done .end { color: #fff; }
+  .fallback.done .lead { background: #fff; color: var(--ink); }
+  .dock .fallback { margin: 10px 0 0; }
 
   /* Thumb-reach action bar */
   .dock { position: sticky; bottom: 0; margin: 0 -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(#E8EFF600, var(--ground) 30%); z-index: 5; }
@@ -229,14 +238,20 @@
       </div>
     </div>
 
-    <button type="button" class="fallback" id="copyPrompt">
-      <svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>
-      <span><strong data-t="copyPrompt"></strong><span data-t="copyPromptNote"></span></span>
+    <button type="button" class="fallback" id="copyPrompt" data-prompt>
+      <span class="lead"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>
+      <span class="txt"><strong data-t="copyPrompt"></strong><span data-t="copyPromptNote"></span></span>
+      <svg class="icon end" aria-hidden="true"><use href="#i-copy"/></svg>
     </button>
 
     <div class="dock">
       <button type="button" class="btn btn-primary" id="go"><span id="goLabel" data-t="analyze"></span></button>
       <p class="status" id="msg" role="status" aria-live="polite"></p>
+      <button type="button" class="fallback" id="copyPrompt2" data-prompt hidden>
+        <span class="lead"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>
+        <span class="txt"><strong data-t="copyPrompt"></strong><span data-t="copyPromptNote"></span></span>
+        <svg class="icon end" aria-hidden="true"><use href="#i-copy"/></svg>
+      </button>
     </div>
   </section>
 
@@ -311,8 +326,8 @@ const T = {
     phKnown: "Why it's worth visiting, who uses it, any history you're sure of",
     qVerify: "How can reviewers find it?",
     phVerify: "Visible on Street View from Jalan X, next to the playground",
-    copyPrompt: "Use your own AI app instead",
-    copyPromptNote: "Copies a ready prompt for Gemini, ChatGPT or Claude",
+    copyPrompt: "Copy prompt for your AI app",
+    copyPromptNote: "Paste it with your photo into Gemini, ChatGPT or Claude. Works even when this site is busy.",
     promptCopied: "Prompt copied. Open your AI app, attach the photo, paste.",
     analyze: "Check this nomination",
     progress: ["Looking at your photo…", "Checking Wayfarer criteria…", "Checking rejection rules…", "Writing your draft…", "Almost done…"],
@@ -357,8 +372,8 @@ const T = {
     phKnown: "Kenapa ia berbaloi dilawati, siapa yang menggunakannya, sejarah yang anda pasti",
     qVerify: "Bagaimana penilai boleh mencarinya?",
     phVerify: "Kelihatan di Street View dari Jalan X, sebelah taman permainan",
-    copyPrompt: "Guna aplikasi AI anda sendiri",
-    copyPromptNote: "Salin prompt sedia untuk Gemini, ChatGPT atau Claude",
+    copyPrompt: "Salin prompt untuk aplikasi AI anda",
+    copyPromptNote: "Tampal bersama foto dalam Gemini, ChatGPT atau Claude. Berfungsi walaupun laman ini sibuk.",
     promptCopied: "Prompt disalin. Buka aplikasi AI, lampirkan foto, tampal.",
     analyze: "Semak pencalonan ini",
     progress: ["Meneliti foto anda…", "Menyemak kriteria Wayfarer…", "Menyemak peraturan penolakan…", "Menulis draf anda…", "Hampir siap…"],
@@ -403,8 +418,8 @@ const T = {
     phKnown: "为什么值得一去、谁会使用、你确定的历史",
     qVerify: "审核员如何找到它？",
     phVerify: "可在 Jalan X 的街景中看到，就在游乐场旁边",
-    copyPrompt: "改用你自己的 AI 应用",
-    copyPromptNote: "复制一段现成的提示词给 Gemini、ChatGPT 或 Claude",
+    copyPrompt: "复制提示词到你的 AI 应用",
+    copyPromptNote: "连同照片粘贴到 Gemini、ChatGPT 或 Claude。即使本站繁忙也能用。",
     promptCopied: "提示词已复制。打开 AI 应用，附上照片后粘贴。",
     analyze: "检查这个提名",
     progress: ["正在查看照片…", "正在核对 Wayfarer 标准…", "正在核对拒绝规则…", "正在撰写草稿…", "快好了…"],
@@ -503,6 +518,7 @@ function setBusy(on) {
 $("go").onclick = async () => {
   if ($("go").getAttribute("aria-busy") === "true") return;
   if (!photo) { msg(t("needPhoto"), true); $("pick").focus(); return; }
+  $("copyPrompt2").hidden = true;
   setBusy(true);
   try {
     const r = await fetch(WORKER_URL.replace(/\/$/, "") + "/analyze", {
@@ -516,6 +532,7 @@ $("go").onclick = async () => {
   } catch (e) {
     setBusy(false);
     msg((T[lang].errors[e.message] || T[lang].errors.default) + (e.detail ? ` [${e.detail}]` : ""), true);
+    $("copyPrompt2").hidden = false;
   }
 };
 
@@ -629,7 +646,7 @@ async function copyText(text, btn) {
   }
 }
 
-$("copyPrompt").onclick = () => {
+function copyPromptNow(btn) {
   const a = answers(), v = x => x || "(not answered)";
   const language = { en: "English", ms: "Bahasa Malaysia", zh: "Simplified Chinese" }[lang];
   const prompt = `I'm attaching a photo of a possible Niantic Wayfarer (PokéStop) nomination in Malaysia.
@@ -649,8 +666,13 @@ Please:
 Use ONLY facts from the photo and my answers. Do not invent history, dates or names; tell me what I need to find out instead.
 Answer in ${language}.`;
   copyText(prompt);
+  btn.classList.add("done");
+  const strong = btn.querySelector("strong"), was = strong.textContent;
+  strong.textContent = t("copied");
+  setTimeout(() => { btn.classList.remove("done"); strong.textContent = t("copyPrompt"); }, 2500);
   msg(t("promptCopied"));
-};
+}
+document.querySelectorAll("[data-prompt]").forEach(b => b.onclick = () => copyPromptNow(b));
 
 render();
 </script>
