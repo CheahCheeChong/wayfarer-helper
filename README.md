@@ -60,7 +60,7 @@ If a deploy fails with a permissions error about KV or D1, create them by hand: 
 2. `/health` should show `{"ok":true}`.
 3. Try one real photo. This is the first real test of the Gemini key. "Something went wrong" usually means the `GEMINI_API_KEY` secret is missing or misspelled.
 4. Save the result to **Mine**, mark it Accepted, and check that it shows in **Library**. Delete it afterwards.
-5. Unlock admin: tap the **gear (top right) → Admin**, enter your `ADMIN_KEY`. Library posts then show **Delete for everyone**.
+5. Unlock admin: tap the round **gear button (bottom right) → Admin sign-in**, enter your `ADMIN_KEY`. Library posts then show **Delete for everyone**.
 6. Share the link with the group. `…/#library` opens straight to the Library.
 
 ---
@@ -69,7 +69,8 @@ If a deploy fails with a permissions error about KV or D1, create them by hand: 
 - **Save:** after a check, tap **Save to Mine**. It's private: only that phone can see it.
 - **Decide:** when Wayfarer decides, open **Mine** and tap **Accepted** or **Rejected** (optionally paste Wayfarer's reason). Only then does it appear in the **Library**. **Undo** makes it private again.
 - **Identity, no login:** each phone keeps a random key; the server stores only a scrambled (hashed) copy. Registering a trainer name needs the 12-digit trainer code, which keeps names and codes unique and is never shown publicly. A one-time **recovery code** moves the trainer name to a new phone.
-- **Settings (gear, top right):** edit trainer name or code, get a new recovery code, switch trainer, remove the name, and admin.
+- **Settings (gear button, bottom right):** edit trainer name or code, get a new recovery code, switch trainer, remove the name, language, and admin.
+- **Lost recovery code and lost phone:** the admin opens Settings → Reset a trainer's recovery code, checks the trainer's in-game profile in person (name and last 4 digits of the trainer code), and hands over the new code. The trainer then uses Mine → "Moving to a new phone?". All their nominations come back.
 - **Deleting:** owners can delete their own posts in **Mine**. The admin can delete any post from the Library.
 - **Limits:** 20 saves per phone per day. Photos are stored at about 1024px, plus a small thumbnail.
 

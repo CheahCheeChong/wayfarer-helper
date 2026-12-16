@@ -107,7 +107,8 @@ Flat. Depth comes from the stamp's perforated cut edge and white sheets on the t
 - **Segmented yes/no/not sure:** three 48px options; selected fills with cancellation ink.
 - **Check list:** rows with a round tinted badge and a line-icon; title plus one-line note.
 - **Numbered steps:** a ringed number (fills green when done) beside a bold step and one-line note. Used where order matters: the own-AI-app path and the trainer setup guide. The own-AI path stays collapsed behind a full-width row until tapped, so it never reads as a required step.
-- **Settings sheet:** a bottom sheet opened from the header gear (and from Manage in Mine). It holds rarely used controls, trainer management and admin, so they never take space on the main screens. Slides up with the same ease-out as the postmark; tap outside or × to close.
+- **Settings button:** a 54px navy rounded-square button fixed at the bottom right, within thumb reach. Action docks leave an 82px gutter on the right so it never covers the primary button. A small red dot marks admin mode.
+- **Settings page:** full page with a navy top bar (Back, title). The list uses grouped rows (icon, label, chevron); each action opens its own sub-page, so only one task shows at a time. Admin mode shows a navy card with a seal instead of the sign-in row.
 - **Path pills:** in-game navigation shown as small pills joined by chevrons; each chevron stays with its pill when wrapping.
 - **Draft field:** label, live character count against Wayfarer's limit, text, full-width copy button that inverts to "Copied".
 

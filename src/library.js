@@ -134,6 +134,17 @@ export async function handleLibrary(request, env, url, json, originOk) {
     return json({ ok: true });
   }
 
+  // Admin reset: new recovery code for a trainer who lost theirs (admin verifies them in person first)
+  if (path === "/api/admin/reset") {
+    if (!isAdmin) return json({ error: "not_admin" }, 403);
+    const name = clip(body.name, LIMITS.name);
+    const t = await db.prepare("SELECT code, name FROM trainers WHERE name = ? COLLATE NOCASE").bind(name).first();
+    if (!t) return json({ error: "trainer_not_found" }, 404);
+    const recovery = randomToken(10);
+    await db.prepare("UPDATE trainers SET recovery_hash = ? WHERE code = ?").bind(await sha256("r:" + t.code + ":" + recovery), t.code).run();
+    return json({ ok: true, name: t.name, codeEnd: t.code.slice(-4), recovery });
+  }
+
   if (!validKey(body.key)) return json({ error: "bad_key" }, 400);
   const keyHash = await sha256("k:" + body.key);
 
