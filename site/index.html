@@ -948,7 +948,7 @@
 </section>
 
 <script>
-const APP_VERSION = "2026-12-16.8";
+const APP_VERSION = "2026-12-16.9";
 // API location. Leave empty when the Worker serves this page (the default setup).
 const WORKER_URL = "";
 
@@ -1052,7 +1052,7 @@ const T = {
     copyPromptBtn: "Copy prompt",
     own2: "Open your AI app",
     own3: "Attach your photo, paste, send",
-    own3n: "Then copy the title, description and supporting info it writes into Wayfarer.",
+    own3n: "The title, description and supporting info come back in separate boxes, each with its own copy button.",
     setupIntro: "Add your trainer name so the nominations you share carry it. No login, about a minute.",
     tNameExact: "Trainer name, exactly as in the game",
     paste: "Paste",
@@ -1243,7 +1243,7 @@ const T = {
     copyPromptBtn: "Salin prompt",
     own2: "Buka aplikasi AI anda",
     own3: "Lampirkan foto, tampal, hantar",
-    own3n: "Kemudian salin tajuk, penerangan dan maklumat sokongan yang ditulis ke dalam Wayfarer.",
+    own3n: "Tajuk, penerangan dan maklumat sokongan akan dipaparkan dalam kotak berasingan, masing-masing dengan butang salin.",
     setupIntro: "Tambah nama jurulatih supaya pencalonan yang anda kongsi membawa nama anda. Tiada log masuk, kira-kira seminit.",
     tNameExact: "Nama jurulatih, sama seperti dalam permainan",
     paste: "Tampal",
@@ -1434,7 +1434,7 @@ const T = {
     copyPromptBtn: "复制提示词",
     own2: "打开你的 AI 应用",
     own3: "附上照片、粘贴、发送",
-    own3n: "然后把它写的标题、描述和补充信息复制到 Wayfarer。",
+    own3n: "标题、描述和补充信息会分别放在独立的框里，每个都有复制按钮。",
     setupIntro: "添加训练师名称，你分享的提名就会显示它。无需登录，大约一分钟。",
     tNameExact: "训练师名称，与游戏中完全一致",
     paste: "粘贴",
@@ -1755,27 +1755,51 @@ async function copyText(text, btn) {
   }
 }
 
-function copyPromptNow(btn) {
-  btn = btn || $("ownCopy");
-  const a = answers(), v = x => x || "(not answered)";
+function buildPrompt() {
+  const a = answers();
+  const yn = { yes: "Yes", no: "No", unsure: "Not sure" };
   const language = { en: "English", ms: "Bahasa Malaysia", zh: "Simplified Chinese" }[lang];
-  const prompt = `I'm attaching a photo of a possible Scopely Wayfarer (Pokémon GO PokéStop) nomination in Malaysia.
-
-My answers:
-- Name on sign: ${v(a.name)}
-- Safely reachable on foot by the public: ${v(a.accessible)}
-- On private residential property: ${v(a.residential)}
-- At a primary/secondary school, kindergarten or childcare: ${v(a.school)}
-- What I know about it: ${v(a.known)}
-- How reviewers can verify it: ${v(a.verify)}
+  // Only include what the person actually filled in
+  const lines = [
+    [a.name, x => `- Name on the sign: ${x.trim()}`],
+    [a.accessible, x => `- Safely reachable on foot by the public: ${yn[x]}`],
+    [a.residential, x => `- On private residential property: ${yn[x]}`],
+    [a.school, x => `- At a primary/secondary school, kindergarten or childcare: ${yn[x]}`],
+    [a.known, x => `- What I know about it: ${x.trim()}`],
+    [a.verify, x => `- How reviewers can find it: ${x.trim()}`],
+  ].filter(([v]) => v && String(v).trim()).map(([v, f]) => f(v));
+  const facts = lines.length ? `\n\nWhat I know:\n${lines.join("\n")}` : "";
+  return `I'm attaching a photo of a possible Wayfarer nomination (a Pokémon GO PokéStop) in Malaysia.${facts}
 
 Please:
-1. Check it against current Wayfarer criteria (great place to explore, exercise or be social) and rejection criteria (private residential, K-12 school/childcare, obstructs emergency services, no safe pedestrian access, generic objects). Give a checklist and rate it Strong / Possible / Unlikely.
-2. List what is wrong or missing, and photo retake tips.
-3. If it is not a hard rejection, draft a title (max 50 characters, use the real name on the sign), description (max 250) and supporting information (max 500, include how reviewers can verify the location).
-Use ONLY facts from the photo and my answers. Do not invent history, dates or names; tell me what I need to find out instead.
+1. Check it against the current Wayfarer criteria (a great place to explore, exercise or be social) and the rejection criteria (private residential property, primary/secondary school or childcare, obstructs emergency services, no safe pedestrian access, generic objects). Give a short checklist and rate it Strong, Possible or Unlikely.
+2. Say what is wrong or missing, with photo retake tips if needed.
+3. If it is not a hard rejection, write the nomination text.
+
+Use ONLY facts from the photo${lines.length ? " and what I told you" : ""}. Do not invent history, dates or names; tell me what to find out instead.
+
+Format the nomination text exactly like this, each part in its own code block so I can copy it separately, with no other text inside the code blocks:
+
+**Title** (max 50 characters, use the real name on the sign)
+\`\`\`
+title here
+\`\`\`
+
+**Description** (max 250 characters)
+\`\`\`
+description here
+\`\`\`
+
+**Supporting information** (max 500 characters, include how reviewers can find the location)
+\`\`\`
+supporting information here
+\`\`\`
+
 Answer in ${language}.`;
-  copyText(prompt, btn);
+}
+function copyPromptNow(btn) {
+  btn = btn || $("ownCopy");
+  copyText(buildPrompt(), btn);
   $("ownStep1").classList.add("done");
 }
 function setOwnOpen(open) {
