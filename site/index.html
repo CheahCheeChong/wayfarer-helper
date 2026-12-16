@@ -142,6 +142,7 @@ const T = {
     hardPrefix: "Not eligible: ",
     remaining: n => `${n} analyses left for you today.`,
     errors: {
+      server_not_configured: "The site's AI key isn't set up yet. Please tell the admin.",
       daily_limit: "You've used today's analyses. Try tomorrow, or use “Copy prompt instead”.",
       ai_quota: "The community's free AI quota is used up for today. Try later, or use “Copy prompt instead”.",
       default: "Something went wrong. Please try again, or use “Copy prompt instead”."
@@ -180,6 +181,7 @@ const T = {
     hardPrefix: "Tidak layak: ",
     remaining: n => `Baki ${n} analisis untuk anda hari ini.`,
     errors: {
+      server_not_configured: "Kunci AI laman ini belum disediakan. Sila maklumkan kepada admin.",
       daily_limit: "Anda telah guna semua analisis hari ini. Cuba esok, atau guna “Salin prompt sahaja”.",
       ai_quota: "Kuota AI percuma komuniti sudah habis untuk hari ini. Cuba lagi nanti, atau guna “Salin prompt sahaja”.",
       default: "Ada masalah. Sila cuba lagi, atau guna “Salin prompt sahaja”."
@@ -254,10 +256,10 @@ $("go").onclick = async () => {
       body: JSON.stringify({ image: photo.data, mimeType: photo.mimeType, answers: answers(), lang })
     });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || "default");
+    if (!r.ok) { const e = new Error(data.error || "default"); e.detail = (data.error || "HTTP " + r.status) + (data.status ? " " + data.status : ""); throw e; }
     showResult(data);
   } catch (e) {
-    msg(T[lang].errors[e.message] || T[lang].errors.default, true);
+    msg((T[lang].errors[e.message] || T[lang].errors.default) + ` [${e.detail || e.message}]`, true);
   } finally {
     btn.disabled = false; btn.innerHTML = `<span data-t="analyze">${t("analyze")}</span>`;
   }
