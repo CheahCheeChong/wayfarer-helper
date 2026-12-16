@@ -95,6 +95,9 @@
   ::placeholder { color: #7A869E; }
   .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .req { color: var(--red); font-weight: 700; }
+  .qerr { margin: 8px 0 0; color: var(--bad); font-size: .875rem; font-weight: 600; }
+  .field.missing .seg label { border-color: var(--bad); background: #FFF6F5; }
   .seg label { margin: 0; min-height: 48px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; font-weight: 500; font-size: .9375rem; cursor: pointer; background: #FAFCFE; text-align: center; padding: 4px; transition: background .15s, color .15s, border-color .15s; }
   .seg input:checked + label { background: var(--ink); color: #fff; border-color: var(--ink); }
   .seg input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -524,9 +527,9 @@
           <label for="q-name"><span data-t="qName"></span> <span class="hint" data-t="ifAny"></span></label>
           <input type="text" id="q-name" maxlength="120" autocomplete="off" data-ph="phName">
         </div>
-        <div class="field"><span class="q" id="l-accessible" data-t="qAccess"></span><div class="seg" data-q="accessible" role="radiogroup" aria-labelledby="l-accessible"></div></div>
-        <div class="field"><span class="q" id="l-residential" data-t="qRes"></span><div class="seg" data-q="residential" role="radiogroup" aria-labelledby="l-residential"></div></div>
-        <div class="field"><span class="q" id="l-school" data-t="qSchool"></span><div class="seg" data-q="school" role="radiogroup" aria-labelledby="l-school"></div></div>
+        <div class="field" id="f-accessible"><span class="q" id="l-accessible"><span data-t="qAccess"></span> <span class="req" aria-hidden="true">*</span></span><div class="seg" data-q="accessible" role="radiogroup" aria-labelledby="l-accessible" aria-required="true" aria-describedby="e-accessible"></div><p class="qerr" id="e-accessible" hidden data-t="needAnswer"></p></div>
+        <div class="field" id="f-residential"><span class="q" id="l-residential"><span data-t="qRes"></span> <span class="req" aria-hidden="true">*</span></span><div class="seg" data-q="residential" role="radiogroup" aria-labelledby="l-residential" aria-required="true" aria-describedby="e-residential"></div><p class="qerr" id="e-residential" hidden data-t="needAnswer"></p></div>
+        <div class="field" id="f-school"><span class="q" id="l-school"><span data-t="qSchool"></span> <span class="req" aria-hidden="true">*</span></span><div class="seg" data-q="school" role="radiogroup" aria-labelledby="l-school" aria-required="true" aria-describedby="e-school"></div><p class="qerr" id="e-school" hidden data-t="needAnswer"></p></div>
       </div>
     </div>
 
@@ -534,11 +537,11 @@
       <h2 data-t="draftHelpHead"></h2>
       <div class="sheet">
         <div class="field">
-          <label for="q-known" data-t="qKnown"></label>
+          <label for="q-known"><span data-t="qKnown"></span> <span class="hint" data-t="optional"></span></label>
           <textarea id="q-known" maxlength="600" data-ph="phKnown"></textarea>
         </div>
         <div class="field">
-          <label for="q-verify" data-t="qVerify"></label>
+          <label for="q-verify"><span data-t="qVerify"></span> <span class="hint" data-t="optional"></span></label>
           <textarea id="q-verify" maxlength="600" data-ph="phVerify"></textarea>
         </div>
       </div>
@@ -945,7 +948,7 @@
 </section>
 
 <script>
-const APP_VERSION = "2026-12-16.6";
+const APP_VERSION = "2026-12-16.7";
 // API location. Leave empty when the Worker serves this page (the default setup).
 const WORKER_URL = "";
 
@@ -1119,6 +1122,9 @@ const T = {
     stayAnonForever: "Stay anonymous",
     stayAnonNote: "We won't ask again. Your shared nominations will show as Anonymous.",
     anonHint: "You're anonymous. You can add your trainer name anytime in Settings.",
+    needAnswer: "Choose an answer. “Not sure” is fine.",
+    needAbout: "Answer the 3 questions about this spot first. “Not sure” is fine.",
+    optional: "(optional)",
     errors: {
       trainer_not_found: "No trainer with that name.",
       not_admin: "Admin key not accepted. Sign in again.",
@@ -1307,6 +1313,9 @@ const T = {
     stayAnonForever: "Kekal tanpa nama",
     stayAnonNote: "Kami tidak akan tanya lagi. Pencalonan yang anda kongsi akan dipaparkan sebagai Tanpa nama.",
     anonHint: "Anda tanpa nama. Anda boleh tambah nama jurulatih bila-bila masa dalam Tetapan.",
+    needAnswer: "Pilih satu jawapan. “Tak pasti” pun boleh.",
+    needAbout: "Jawab 3 soalan tentang lokasi ini dahulu. “Tak pasti” pun boleh.",
+    optional: "(pilihan)",
     errors: {
       trainer_not_found: "Tiada jurulatih dengan nama itu.",
       not_admin: "Kunci admin tidak diterima. Log masuk semula.",
@@ -1495,6 +1504,9 @@ const T = {
     stayAnonForever: "保持匿名",
     stayAnonNote: "之后不会再询问。你分享的提名会显示为匿名。",
     anonHint: "你目前匿名。随时可以在“设置”中添加训练师名称。",
+    needAnswer: "请选择一个答案，“不确定”也可以。",
+    needAbout: "请先回答关于这个地点的 3 个问题，“不确定”也可以。",
+    optional: "（可选）",
     errors: {
       trainer_not_found: "找不到该名称的训练师。",
       not_admin: "管理员密钥无效，请重新登录。",
@@ -1568,6 +1580,10 @@ $("file").onchange = e => {
   img.src = URL.createObjectURL(f);
 };
 
+document.addEventListener("change", e => {
+  const q = e.target && e.target.name;
+  if (["accessible", "residential", "school"].includes(q)) { $("f-" + q).classList.remove("missing"); $("e-" + q).hidden = true; }
+});
 function answers() {
   const radio = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value || "";
   return { name: $("q-name").value, accessible: radio("accessible"), residential: radio("residential"),
@@ -1597,6 +1613,13 @@ function setBusy(on) {
 $("go").onclick = async () => {
   if ($("go").getAttribute("aria-busy") === "true") return;
   if (!photo) { msg(t("needPhoto"), true); $("pick").focus(); return; }
+  const missing = ["accessible", "residential", "school"].filter(q => !document.querySelector(`input[name=${q}]:checked`));
+  ["accessible", "residential", "school"].forEach(q => { const m = missing.includes(q); $("f-" + q).classList.toggle("missing", m); $("e-" + q).hidden = !m; });
+  if (missing.length) {
+    msg(t("needAbout"), true);
+    $("f-" + missing[0]).scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
   $("copyPrompt2").hidden = true;
   setBusy(true);
   try {
@@ -1711,6 +1734,7 @@ $("again").onclick = () => {
   $("file").value = "";
   ["q-name", "q-known", "q-verify"].forEach(id => $(id).value = "");
   document.querySelectorAll(".seg input").forEach(i => i.checked = false);
+  ["accessible", "residential", "school"].forEach(q => { $("f-" + q).classList.remove("missing"); $("e-" + q).hidden = true; });
   $("stampInner").innerHTML = "";
   const e = document.createElement("span"); e.className = "stamp-empty";
   e.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><strong data-t="pickTitle"></strong><span data-t="pickHint"></span>`;
