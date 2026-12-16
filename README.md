@@ -7,12 +7,12 @@ A free web tool for our local Pokémon GO community. Upload a photo of a possibl
 - An honest draft **title, description and supporting info** (never invented facts)
 - A **Copy prompt** fallback for your own Gemini / ChatGPT / Claude app
 - English, Bahasa Malaysia and 中文
-- **Library (version 2):** save your checked nominations, mark them Accepted or Rejected once Niantic decides, and learn from everyone's results. Search by title, rejection reason or trainer name.
+- **Library (version 2):** save your checked nominations, mark them Accepted or Rejected once Wayfarer decides, and learn from everyone's results. Search by title, rejection reason or trainer name.
 - **No login:** post anonymously or under your trainer name (made unique by your trainer code, which is never shown)
 
-> **Community rule:** this tool only helps write better nominations. Review every nomination honestly and never coordinate votes. Review circles get Wayfarer *and* game accounts banned.
+> **Community rule:** this tool only helps write better nominations. Review every nomination honestly and never coordinate votes. Review circles get Wayfarer *and* game accounts banned. (Wayfarer and Pokémon GO are now run by Scopely.)
 >
-> That's why the Library only shows nominations **after** Niantic has decided. Saved nominations stay private while they're in voting, so the Library can't be used to find and approve each other's nominations.
+> That's why the Library only shows nominations **after** Wayfarer has decided. Saved nominations stay private while they're in voting, so the Library can't be used to find and approve each other's nominations.
 
 Runs for **RM0** on Cloudflare Workers (free plan) + the Google Gemini API free tier.
 
@@ -67,7 +67,7 @@ If a deploy fails with a permissions error about KV or D1, create them by hand: 
 
 ## How the Library works
 - **Save:** after a check, tap **Save to Mine**. It's private: only that phone can see it.
-- **Decide:** when Niantic decides, open **Mine** and tap **Accepted** or **Rejected** (optionally paste Niantic's reason). Only then does it appear in the **Library**. **Undo** makes it private again.
+- **Decide:** when Wayfarer decides, open **Mine** and tap **Accepted** or **Rejected** (optionally paste Wayfarer's reason). Only then does it appear in the **Library**. **Undo** makes it private again.
 - **Identity, no login:** each phone keeps a random key; the server stores only a scrambled (hashed) copy. Registering a trainer name needs the 12-digit trainer code, which keeps names and codes unique and is never shown publicly. A one-time **recovery code** moves the trainer name to a new phone.
 - **Deleting:** owners can delete their own posts in **Mine**. The admin can delete any post from the Library.
 - **Limits:** 20 saves per phone per day. Photos are stored at about 1024px, plus a small thumbnail.

@@ -108,7 +108,36 @@
   .fallback.done { background: var(--ink); }
   .fallback.done strong, .fallback.done .txt, .fallback.done .end { color: #fff; }
   .fallback.done .lead { background: #fff; color: var(--ink); }
-  .dock .fallback { margin: 10px 0 0; }
+  .dock .fallback { margin: 10px 0 0; min-height: 56px; }
+  .fallback[aria-expanded="true"] .end { transform: rotate(180deg); }
+  .fallback .end { transition: transform .2s; }
+
+  /* Own-AI panel and setup guide: numbered steps */
+  .own { margin: 0 0 22px; }
+  .own > .fallback { margin: 0; border: 0; border-radius: var(--r); }
+  .own.open > .fallback { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .steps { list-style: none; margin: 0; padding: 4px 14px 14px; }
+  .steps > li { display: flex; gap: 12px; padding: 12px 0; }
+  .steps > li + li { border-top: 1px solid #E3E9F1; }
+  .steps .num { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ink); color: var(--ink); display: grid; place-items: center; font: 600 .875rem/1 var(--ui); flex: none; margin-top: 1px; transition: background .2s, color .2s; }
+  .steps li.done .num { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .steps li > div { flex: 1; min-width: 0; }
+  .steps b { display: block; font-size: 1rem; line-height: 1.35; }
+  .steps .n { display: block; font-size: .875rem; color: var(--ink-2); margin-top: 2px; }
+  .steps .copy, .steps .btn { margin-top: 10px; }
+  .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  .apps a { min-height: 46px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; background: #FAFCFE; color: var(--ink); font-weight: 600; font-size: .9375rem; text-decoration: none; }
+  .apps a:active { background: #EEF3F9; }
+  .path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 4px; margin-top: 8px; font-size: .875rem; }
+  .path span { background: #EEF3F9; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; color: var(--ink); font-weight: 500; }
+  .path .icon { width: 14px; height: 14px; color: var(--ink-2); }
+  .path .pstep { display: inline-flex; align-items: center; gap: 4px; font-style: normal; white-space: nowrap; }
+  .codeRow { display: flex; gap: 8px; }
+  .codeRow input { flex: 1; }
+  .codeRow button { flex: none; min-height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font-weight: 600; cursor: pointer; }
+  .setup .field { padding: 8px 0 0; }
+  .setup .field + .field { border-top: 0; }
+  .inline-link { display: inline; min-height: 0; padding: 0; }
 
   /* Thumb-reach action bar */
   .dock { position: sticky; bottom: 0; margin: 0 -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(#E8EFF600, var(--ground) 30%); z-index: 5; }
@@ -235,6 +264,7 @@
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/></symbol>
@@ -304,19 +334,38 @@
       </div>
     </div>
 
-    <button type="button" class="fallback" id="copyPrompt" data-prompt>
-      <span class="lead"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>
-      <span class="txt"><strong data-t="copyPrompt"></strong><span data-t="copyPromptNote"></span></span>
-      <svg class="icon end" aria-hidden="true"><use href="#i-copy"/></svg>
-    </button>
+    <div class="own sheet" id="ownAI">
+      <button type="button" class="fallback" id="ownToggle" aria-expanded="false" aria-controls="ownSteps">
+        <span class="lead"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>
+        <span class="txt"><strong data-t="ownTitle"></strong><span data-t="ownSub"></span></span>
+        <svg class="icon end" aria-hidden="true"><use href="#i-down"/></svg>
+      </button>
+      <ol class="steps" id="ownSteps" hidden>
+        <li id="ownStep1"><span class="num" aria-hidden="true">1</span><div>
+          <b data-t="own1"></b><span class="n" data-t="own1n"></span>
+          <button type="button" class="copy" id="ownCopy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="copyPromptBtn"></span></button>
+        </div></li>
+        <li><span class="num" aria-hidden="true">2</span><div>
+          <b data-t="own2"></b>
+          <div class="apps">
+            <a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+            <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+            <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+          </div>
+        </div></li>
+        <li><span class="num" aria-hidden="true">3</span><div>
+          <b data-t="own3"></b><span class="n" data-t="own3n"></span>
+        </div></li>
+      </ol>
+    </div>
 
     <div class="dock">
       <button type="button" class="btn btn-primary" id="go"><span id="goLabel" data-t="analyze"></span></button>
       <p class="status" id="msg" role="status" aria-live="polite"></p>
-      <button type="button" class="fallback" id="copyPrompt2" data-prompt hidden>
+      <button type="button" class="fallback" id="copyPrompt2" hidden>
         <span class="lead"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg></span>
-        <span class="txt"><strong data-t="copyPrompt"></strong><span data-t="copyPromptNote"></span></span>
-        <svg class="icon end" aria-hidden="true"><use href="#i-copy"/></svg>
+        <span class="txt"><strong data-t="ownTitle"></strong><span data-t="ownSubErr"></span></span>
+        <svg class="icon end" aria-hidden="true"><use href="#i-right"/></svg>
       </button>
     </div>
   </section>
@@ -370,6 +419,7 @@
       </div>
       <button type="button" class="btn btn-quiet" id="saveBtn"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg><span data-t="saveBtn"></span></button>
       <p class="status" id="saveMsg" role="status" aria-live="polite" style="margin-top:8px"></p>
+      <button type="button" class="btn btn-quiet" id="saveNudge" hidden data-t="setUpMine"></button>
     </div>
 
     <p class="remaining" id="remaining"></p>
@@ -424,11 +474,30 @@
         <p class="note" data-t="recoveryNote"></p>
         <button type="button" class="copy" id="tRecoveryCopy"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="copyCode"></span></button>
       </div>
+      <div id="tAnonLine" hidden>
+        <p class="note" style="margin:0 0 4px" data-t="anonShort"></p>
+        <button type="button" class="linkbtn" id="tShowSetup" data-t="addTrainer"></button>
+      </div>
       <div id="tForm" hidden>
-        <p class="note" data-t="anonNow"></p>
-        <div class="field"><label for="tNameIn" data-t="tName"></label><input type="text" id="tNameIn" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-        <div class="field"><label for="tCodeIn"><span data-t="tCode"></span> <span class="hint" data-t="tCodeNote"></span></label><input type="text" id="tCodeIn" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012" autocomplete="off"></div>
-        <div style="margin-top:12px"><button type="button" class="btn btn-quiet" id="tRegister" data-t="register"></button></div>
+        <p class="note" data-t="setupIntro"></p>
+        <ol class="steps setup" style="padding:0">
+          <li><span class="num" aria-hidden="true">1</span><div>
+            <b data-t="setup1"></b>
+            <div class="path" id="setupPath"></div>
+          </div></li>
+          <li><span class="num" aria-hidden="true">2</span><div>
+            <b data-t="setup2"></b>
+            <div class="field"><label for="tNameIn" data-t="tNameExact"></label><input type="text" id="tNameIn" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+            <div class="field"><label for="tCodeIn"><span data-t="tCode"></span> <span class="hint" data-t="tCodeNote"></span></label>
+              <div class="codeRow"><input type="text" id="tCodeIn" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012" autocomplete="off"><button type="button" id="tPaste" data-t="paste"></button></div>
+            </div>
+            <button type="button" class="btn btn-primary" id="tRegister" data-t="register" style="min-height:50px;font-size:1rem"></button>
+          </div></li>
+          <li><span class="num" aria-hidden="true">3</span><div>
+            <b data-t="setup3"></b><span class="n" data-t="setup3n"></span>
+          </div></li>
+        </ol>
+        <button type="button" class="linkbtn" id="tSkip" data-t="stayAnon"></button>
         <button type="button" class="linkbtn" id="tRecoverToggle" data-t="recoverLink"></button>
         <div id="tRecoverForm" hidden>
           <div class="field"><label for="tRcCode" data-t="tCode"></label><input type="text" id="tRcCode" inputmode="numeric" maxlength="14" autocomplete="off"></div>
@@ -501,12 +570,12 @@ const T = {
     notEligible: "Not eligible: ",
     editAnswers: "Edit answers", checkAnother: "New photo",
     remaining: n => `${n} checks left for you today`,
-    footer: "Free community tool. Not affiliated with Niantic.",
+    footer: "Free community tool. Not affiliated with Scopely or Niantic.",
     tabCheck: "Check",
     tabLibrary: "Library",
     tabMine: "Mine",
     saveHead: "Keep this nomination",
-    saveNote: "Saved privately in Mine. Once Niantic decides, mark it Accepted or Rejected and it joins the Library for everyone to learn from.",
+    saveNote: "Saved privately in Mine. Once Wayfarer decides, mark it Accepted or Rejected and it joins the Library for everyone to learn from.",
     saveBtn: "Save to Mine",
     saved: "Saved to Mine",
     postAs: "Post as",
@@ -516,10 +585,10 @@ const T = {
     accepted: "Accepted",
     rejected: "Rejected",
     pending: "Private",
-    libEmpty: "No decided nominations yet. Save yours after a check, then mark it once Niantic decides.",
+    libEmpty: "No decided nominations yet. Save yours after a check, then mark it once Wayfarer decides.",
     loadMore: "Load more",
     back: "Back",
-    reasonLabel: "Niantic's reason",
+    reasonLabel: "Wayfarer's reason",
     aiCheck: "AI check at the time",
     mineNote: "Only you can see these until you mark them Accepted or Rejected.",
     mineEmpty: "Nothing saved yet. Check a nomination, then tap Save to Mine.",
@@ -528,7 +597,7 @@ const T = {
     undo: "Undo",
     del: "Delete",
     delConfirm: "Tap again to delete",
-    reasonPh: "Reason Niantic gave (optional)",
+    reasonPh: "Reason Wayfarer gave (optional)",
     confirmReject: "Mark rejected",
     cancel: "Cancel",
     trainerHead: "Your trainer name",
@@ -540,7 +609,7 @@ const T = {
     youAre: "Posting as",
     codeEnding: "code ending",
     recoveryHead: "Your recovery code",
-    recoveryNote: "Save it somewhere safe. It's the only way to use your trainer name on a new phone, and it won't be shown again.",
+    recoveryNote: "Save it somewhere safe. It's the only way to use your trainer name on a new phone, and it won't be shown again. If you change your trainer code in the game later, keep using this one here.",
     copyCode: "Copy recovery code",
     recoverLink: "Moving to a new phone?",
     recoveryCode: "Recovery code",
@@ -553,6 +622,29 @@ const T = {
     deleted: "Deleted",
     anonBy: "Anonymous",
     loading: "Loading…",
+    ownTitle: "Use your own AI app instead",
+    ownSub: "Same check, free in Gemini, ChatGPT or Claude. Handy when this site is busy.",
+    ownSubErr: "Same check in Gemini, ChatGPT or Claude, takes a minute.",
+    own1: "Copy the prompt",
+    own1n: "It already includes your answers above.",
+    copyPromptBtn: "Copy prompt",
+    own2: "Open your AI app",
+    own3: "Attach your photo, paste, send",
+    own3n: "Then copy the title, description and supporting info it writes into Wayfarer.",
+    setupIntro: "Add your trainer name so the nominations you share carry it. No login, about a minute.",
+    setup1: "Copy your trainer code in Pokémon GO",
+    setupPath: ["Your avatar (bottom-left)", "Friends", "Add Friend", "Copy my Trainer Code"],
+    setup2: "Enter your name and code",
+    tNameExact: "Trainer name, exactly as in the game",
+    paste: "Paste",
+    setup3: "Save your recovery code",
+    setup3n: "It appears after you save. You'll need it to use your name on a new phone.",
+    stayAnon: "Stay anonymous for now",
+    anonShort: "You're posting anonymously.",
+    addTrainer: "Add your trainer name",
+    pasteFail: "Long-press the box and tap Paste.",
+    savedAnon: "Saved to Mine. Add your trainer name there so people know it's yours.",
+    setUpMine: "Set up my trainer name",
     errors: {
       name_taken: "That trainer name is taken.",
       code_taken: "That trainer code is already registered. If it's yours, use your recovery code.",
@@ -608,12 +700,12 @@ const T = {
     notEligible: "Tidak layak: ",
     editAnswers: "Ubah jawapan", checkAnother: "Foto baharu",
     remaining: n => `Baki ${n} semakan untuk anda hari ini`,
-    footer: "Alat komuniti percuma. Tiada kaitan dengan Niantic.",
+    footer: "Alat komuniti percuma. Tiada kaitan dengan Scopely atau Niantic.",
     tabCheck: "Semak",
     tabLibrary: "Pustaka",
     tabMine: "Milik saya",
     saveHead: "Simpan pencalonan ini",
-    saveNote: "Disimpan secara peribadi dalam Milik saya. Selepas Niantic membuat keputusan, tandakan Diterima atau Ditolak dan ia masuk Pustaka untuk dipelajari semua.",
+    saveNote: "Disimpan secara peribadi dalam Milik saya. Selepas Wayfarer membuat keputusan, tandakan Diterima atau Ditolak dan ia masuk Pustaka untuk dipelajari semua.",
     saveBtn: "Simpan ke Milik saya",
     saved: "Disimpan ke Milik saya",
     postAs: "Siar sebagai",
@@ -623,10 +715,10 @@ const T = {
     accepted: "Diterima",
     rejected: "Ditolak",
     pending: "Peribadi",
-    libEmpty: "Belum ada pencalonan yang diputuskan. Simpan milik anda selepas semakan, kemudian tandakan apabila Niantic membuat keputusan.",
+    libEmpty: "Belum ada pencalonan yang diputuskan. Simpan milik anda selepas semakan, kemudian tandakan apabila Wayfarer membuat keputusan.",
     loadMore: "Muat lagi",
     back: "Kembali",
-    reasonLabel: "Sebab Niantic",
+    reasonLabel: "Sebab Wayfarer",
     aiCheck: "Semakan AI ketika itu",
     mineNote: "Hanya anda boleh melihatnya sehingga anda menandakan Diterima atau Ditolak.",
     mineEmpty: "Belum ada yang disimpan. Semak pencalonan, kemudian ketik Simpan ke Milik saya.",
@@ -635,7 +727,7 @@ const T = {
     undo: "Buat asal",
     del: "Padam",
     delConfirm: "Ketik lagi untuk padam",
-    reasonPh: "Sebab yang diberi Niantic (pilihan)",
+    reasonPh: "Sebab yang diberi Wayfarer (pilihan)",
     confirmReject: "Tandakan ditolak",
     cancel: "Batal",
     trainerHead: "Nama jurulatih anda",
@@ -647,7 +739,7 @@ const T = {
     youAre: "Menyiar sebagai",
     codeEnding: "kod berakhir",
     recoveryHead: "Kod pemulihan anda",
-    recoveryNote: "Simpan di tempat selamat. Ini satu-satunya cara guna nama jurulatih anda pada telefon baharu, dan ia tidak akan dipaparkan lagi.",
+    recoveryNote: "Simpan di tempat selamat. Ini satu-satunya cara guna nama jurulatih anda pada telefon baharu, dan ia tidak akan dipaparkan lagi. Jika anda tukar kod jurulatih dalam permainan nanti, terus guna kod ini di sini.",
     copyCode: "Salin kod pemulihan",
     recoverLink: "Tukar telefon baharu?",
     recoveryCode: "Kod pemulihan",
@@ -660,6 +752,29 @@ const T = {
     deleted: "Dipadam",
     anonBy: "Tanpa nama",
     loading: "Memuatkan…",
+    ownTitle: "Guna aplikasi AI anda sendiri",
+    ownSub: "Semakan yang sama, percuma dalam Gemini, ChatGPT atau Claude. Berguna bila laman ini sibuk.",
+    ownSubErr: "Semakan yang sama dalam Gemini, ChatGPT atau Claude, hanya seminit.",
+    own1: "Salin prompt",
+    own1n: "Ia sudah mengandungi jawapan anda di atas.",
+    copyPromptBtn: "Salin prompt",
+    own2: "Buka aplikasi AI anda",
+    own3: "Lampirkan foto, tampal, hantar",
+    own3n: "Kemudian salin tajuk, penerangan dan maklumat sokongan yang ditulis ke dalam Wayfarer.",
+    setupIntro: "Tambah nama jurulatih supaya pencalonan yang anda kongsi membawa nama anda. Tiada log masuk, kira-kira seminit.",
+    setup1: "Salin kod jurulatih dalam Pokémon GO",
+    setupPath: ["Avatar anda (kiri bawah)", "Friends", "Add Friend", "Copy my Trainer Code"],
+    setup2: "Masukkan nama dan kod",
+    tNameExact: "Nama jurulatih, sama seperti dalam permainan",
+    paste: "Tampal",
+    setup3: "Simpan kod pemulihan",
+    setup3n: "Ia muncul selepas anda simpan. Anda perlukannya untuk guna nama anda pada telefon baharu.",
+    stayAnon: "Kekal tanpa nama buat masa ini",
+    anonShort: "Anda menyiar tanpa nama.",
+    addTrainer: "Tambah nama jurulatih",
+    pasteFail: "Tekan lama pada kotak dan ketik Tampal.",
+    savedAnon: "Disimpan ke Milik saya. Tambah nama jurulatih di sana supaya orang tahu ia milik anda.",
+    setUpMine: "Sediakan nama jurulatih",
     errors: {
       name_taken: "Nama jurulatih itu sudah digunakan.",
       code_taken: "Kod jurulatih itu sudah didaftarkan. Jika ia milik anda, guna kod pemulihan.",
@@ -715,12 +830,12 @@ const T = {
     notEligible: "不符合资格：",
     editAnswers: "修改答案", checkAnother: "换一张照片",
     remaining: n => `今天还可以检查 ${n} 次`,
-    footer: "免费社区工具，与 Niantic 无关。",
+    footer: "免费社区工具，与 Scopely 或 Niantic 无关。",
     tabCheck: "检查",
     tabLibrary: "资料库",
     tabMine: "我的",
     saveHead: "保存这个提名",
-    saveNote: "私密保存在“我的”。Niantic 做出决定后，标记为已通过或被拒，它就会进入资料库供大家学习。",
+    saveNote: "私密保存在“我的”。Wayfarer 做出决定后，标记为已通过或被拒，它就会进入资料库供大家学习。",
     saveBtn: "保存到“我的”",
     saved: "已保存到“我的”",
     postAs: "发布身份",
@@ -730,10 +845,10 @@ const T = {
     accepted: "已通过",
     rejected: "被拒",
     pending: "私密",
-    libEmpty: "还没有已决定的提名。检查后保存你的提名，等 Niantic 决定后再标记。",
+    libEmpty: "还没有已决定的提名。检查后保存你的提名，等 Wayfarer 决定后再标记。",
     loadMore: "加载更多",
     back: "返回",
-    reasonLabel: "Niantic 的原因",
+    reasonLabel: "Wayfarer 的原因",
     aiCheck: "当时的 AI 检查",
     mineNote: "在你标记为已通过或被拒之前，只有你能看到。",
     mineEmpty: "还没有保存。检查提名后点“保存到我的”。",
@@ -742,7 +857,7 @@ const T = {
     undo: "撤销",
     del: "删除",
     delConfirm: "再点一次以删除",
-    reasonPh: "Niantic 给出的原因（可选）",
+    reasonPh: "Wayfarer 给出的原因（可选）",
     confirmReject: "标记为被拒",
     cancel: "取消",
     trainerHead: "你的训练师名称",
@@ -754,7 +869,7 @@ const T = {
     youAre: "发布身份",
     codeEnding: "代码末四位",
     recoveryHead: "你的恢复码",
-    recoveryNote: "请妥善保存。这是在新手机上使用你的训练师名称的唯一方式，之后不会再显示。",
+    recoveryNote: "请妥善保存。这是在新手机上使用你的训练师名称的唯一方式，之后不会再显示。如果以后在游戏中更换了训练师代码，在这里仍使用这个代码。",
     copyCode: "复制恢复码",
     recoverLink: "换了新手机？",
     recoveryCode: "恢复码",
@@ -767,6 +882,29 @@ const T = {
     deleted: "已删除",
     anonBy: "匿名",
     loading: "加载中…",
+    ownTitle: "改用你自己的 AI 应用",
+    ownSub: "同样的检查，在 Gemini、ChatGPT 或 Claude 中免费使用。本站繁忙时很方便。",
+    ownSubErr: "在 Gemini、ChatGPT 或 Claude 中做同样的检查，只需一分钟。",
+    own1: "复制提示词",
+    own1n: "已包含你在上面填写的答案。",
+    copyPromptBtn: "复制提示词",
+    own2: "打开你的 AI 应用",
+    own3: "附上照片、粘贴、发送",
+    own3n: "然后把它写的标题、描述和补充信息复制到 Wayfarer。",
+    setupIntro: "添加训练师名称，你分享的提名就会显示它。无需登录，大约一分钟。",
+    setup1: "在 Pokémon GO 中复制你的训练师代码",
+    setupPath: ["你的头像（左下角）", "Friends 好友", "Add Friend 添加好友", "Copy my Trainer Code 复制代码"],
+    setup2: "输入名称和代码",
+    tNameExact: "训练师名称，与游戏中完全一致",
+    paste: "粘贴",
+    setup3: "保存你的恢复码",
+    setup3n: "保存后会显示。在新手机上使用你的名称时需要它。",
+    stayAnon: "暂时保持匿名",
+    anonShort: "你目前匿名发布。",
+    addTrainer: "添加训练师名称",
+    pasteFail: "长按输入框并点“粘贴”。",
+    savedAnon: "已保存到“我的”。在那里添加训练师名称，让大家知道是你的。",
+    setUpMine: "设置我的训练师名称",
     errors: {
       name_taken: "该训练师名称已被使用。",
       code_taken: "该训练师代码已注册。如果是你的，请使用恢复码。",
@@ -803,6 +941,15 @@ function render() {
       `<input type="radio" id="${q}-${v}" name="${q}" value="${v}" ${cur === v ? "checked" : ""}><label for="${q}-${v}">${t(v)}</label>`).join("");
   });
   if (lastResult) paintVerdict(lastResult, false);
+  const path = $("setupPath");
+  if (path) {
+    path.replaceChildren();
+    t("setupPath").forEach((step, i) => {
+      const g = document.createElement("i"); g.className = "pstep";
+      if (i) g.insertAdjacentHTML("beforeend", '<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>');
+      const sp = document.createElement("span"); sp.textContent = step; g.appendChild(sp); path.appendChild(g);
+    });
+  }
   if (typeof currentTab !== "undefined") {
     if (currentTab === "library" && !$("libList").hidden) loadLibrary(true);
     if (currentTab === "mine") loadMine();
@@ -1001,9 +1148,10 @@ async function copyText(text, btn) {
 }
 
 function copyPromptNow(btn) {
+  btn = btn || $("ownCopy");
   const a = answers(), v = x => x || "(not answered)";
   const language = { en: "English", ms: "Bahasa Malaysia", zh: "Simplified Chinese" }[lang];
-  const prompt = `I'm attaching a photo of a possible Niantic Wayfarer (PokéStop) nomination in Malaysia.
+  const prompt = `I'm attaching a photo of a possible Wayfarer (Pokémon GO PokéStop, now run by Scopely) nomination in Malaysia.
 
 My answers:
 - Name on sign: ${v(a.name)}
@@ -1019,14 +1167,21 @@ Please:
 3. If it is not a hard rejection, draft a title (max 50 characters, use the real name on the sign), description (max 250) and supporting information (max 500, include how reviewers can verify the location).
 Use ONLY facts from the photo and my answers. Do not invent history, dates or names; tell me what I need to find out instead.
 Answer in ${language}.`;
-  copyText(prompt);
-  btn.classList.add("done");
-  const strong = btn.querySelector("strong"), was = strong.textContent;
-  strong.textContent = t("copied");
-  setTimeout(() => { btn.classList.remove("done"); strong.textContent = t("copyPrompt"); }, 2500);
-  msg(t("promptCopied"));
+  copyText(prompt, btn);
+  $("ownStep1").classList.add("done");
 }
-document.querySelectorAll("[data-prompt]").forEach(b => b.onclick = () => copyPromptNow(b));
+function setOwnOpen(open) {
+  $("ownSteps").hidden = !open;
+  $("ownToggle").setAttribute("aria-expanded", String(open));
+  $("ownAI").classList.toggle("open", open);
+}
+$("ownToggle").onclick = () => setOwnOpen($("ownSteps").hidden);
+$("ownCopy").onclick = () => copyPromptNow($("ownCopy"));
+$("copyPrompt2").onclick = () => {
+  setOwnOpen(true);
+  $("ownAI").scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => $("ownCopy").focus({ preventScroll: true }), 400);
+};
 
 
 // ================= Library, Mine, trainer =================
@@ -1082,6 +1237,7 @@ document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => showTab(b
 
 // ---- Save from a check ----
 function resetSave() {
+  $("saveNudge").hidden = true;
   $("saveBtn").disabled = false; $("saveBtn").hidden = false;
   $("saveBtn").querySelector("span").textContent = t("saveBtn");
   note("saveMsg", "");
@@ -1102,7 +1258,9 @@ $("saveBtn").onclick = async () => {
         objectGuess: d.objectGuess || "", rating: d.rating, checks: d.checks || [], issues: d.issues || [], lang
       }
     });
-    b.hidden = true; note("saveMsg", t("saved"));
+    b.hidden = true;
+    note("saveMsg", me && !anon ? t("saved") : t("savedAnon"));
+    $("saveNudge").hidden = !!me;
   } catch (e) { note("saveMsg", errText(e), true); }
   finally { b.removeAttribute("aria-busy"); }
 };
@@ -1191,7 +1349,10 @@ $("dAdminDel").onclick = async () => {
 // ---- Mine ----
 async function loadMe() {
   try { me = (await api("/api/me", {})).trainer; } catch { me = null; }
-  $("tKnown").hidden = !me; $("tForm").hidden = !!me;
+  let skipped = false; try { skipped = localStorage.getItem("wfSkipSetup") === "1"; } catch {}
+  $("tKnown").hidden = !me;
+  $("tForm").hidden = !!me || skipped;
+  $("tAnonLine").hidden = !!me || !skipped;
   if (me) { $("tName").textContent = me.name; $("tEnd").textContent = me.codeEnd; }
 }
 async function loadMine() {
@@ -1275,6 +1436,28 @@ $("adminSave").onclick = async () => {
   try { if (isAdmin) localStorage.setItem("wfAdmin", adminKey); else localStorage.removeItem("wfAdmin"); } catch {}
   note("adminMsg", isAdmin ? t("adminOn") : t("adminBad"), !isAdmin);
 };
+
+
+// ---- Setup guide ----
+$("tSkip").onclick = () => { try { localStorage.setItem("wfSkipSetup", "1"); } catch {} loadMe(); };
+$("tShowSetup").onclick = () => { try { localStorage.removeItem("wfSkipSetup"); } catch {} loadMe(); setTimeout(() => $("tNameIn").focus(), 50); };
+$("saveNudge").onclick = () => { try { localStorage.removeItem("wfSkipSetup"); } catch {} showTab("mine"); setTimeout(() => $("tNameIn") && $("tNameIn").focus(), 300); };
+$("tPaste").onclick = async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    const digits = String(text).replace(/\D/g, "");
+    if (digits.length !== 12) throw new Error();
+    $("tCodeIn").value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+    note("tMsg", "");
+  } catch {
+    note("tMsg", t("pasteFail"));
+    $("tCodeIn").focus();
+  }
+};
+$("tCodeIn").addEventListener("blur", e => {
+  const d = e.target.value.replace(/\D/g, "");
+  if (d.length === 12) e.target.value = d.replace(/(\d{4})(?=\d)/g, "$1 ");
+});
 
 // ---- Start ----
 checkAdmin();

@@ -106,6 +106,8 @@ Flat. Depth comes from the stamp's perforated cut edge and white sheets on the t
 - **Postmark:** double ring, three wavy cancellation lines, WAYFARER / verdict / date, ink-textured, struck on with a 420ms ease-out (scale and blur settle).
 - **Segmented yes/no/not sure:** three 48px options; selected fills with cancellation ink.
 - **Check list:** rows with a round tinted badge and a line-icon; title plus one-line note.
+- **Numbered steps:** a ringed number (fills green when done) beside a bold step and one-line note. Used where order matters: the own-AI-app path and the trainer setup guide. The own-AI path stays collapsed behind a full-width row until tapped, so it never reads as a required step.
+- **Path pills:** in-game navigation shown as small pills joined by chevrons; each chevron stays with its pill when wrapping.
 - **Draft field:** label, live character count against Wayfarer's limit, text, full-width copy button that inverts to "Copied".
 
 ## Do's and Don'ts
