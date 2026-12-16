@@ -97,32 +97,45 @@ export default {
     if (!["image/jpeg", "image/png", "image/webp"].includes(mimeType)) return json({ error: "bad_image_type" }, 400);
 
     const model = String(cfg.GEMINI_MODEL).replace(/[^a-zA-Z0-9.\-_]/g, "");
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     const payload = {
       contents: [{ role: "user", parts: [{ inline_data: { mime_type: mimeType, data: image } }, { text: buildPrompt(answers, lang) }] }],
       generationConfig: { temperature: 0.3, responseMimeType: "application/json", responseSchema: SCHEMA },
     };
 
-    // Less "thinking" = faster answers. If the model doesn't accept this setting, retry without it.
+    // Less "thinking" = faster answers. If a model rejects that setting (400), retry without it.
+    // If Google is busy (500/503/504), wait and retry, then fall back to a lighter model.
     const thinking = String(cfg.THINKING_LEVEL || "low").toLowerCase();
-    const callGemini = (p) => fetch(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-      body: JSON.stringify(p),
-    });
+    const models = [model];
+    const fallback = String(cfg.GEMINI_FALLBACK_MODEL || "").replace(/[^a-zA-Z0-9.\-_]/g, "");
+    if (fallback && fallback !== model) models.push(fallback);
+    const busy = (st) => st === 500 || st === 503 || st === 504;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const callGemini = (m, useThinking) => {
+      const p = useThinking
+        ? { ...payload, generationConfig: { ...payload.generationConfig, thinkingConfig: { thinkingLevel: thinking } } }
+        : payload;
+      return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify(p),
+      });
+    };
     let res;
     try {
-      if (thinking !== "off" && thinking !== "default") {
-        const fast = { ...payload, generationConfig: { ...payload.generationConfig, thinkingConfig: { thinkingLevel: thinking } } };
-        res = await callGemini(fast);
-        if (res.status === 400) res = await callGemini(payload);
-      } else {
-        res = await callGemini(payload);
+      outer: for (let i = 0; i < models.length; i++) {
+        let useThinking = thinking !== "off" && thinking !== "default";
+        for (let attempt = 0; attempt < 2; attempt++) {
+          res = await callGemini(models[i], useThinking);
+          if (res.status === 400 && useThinking) { useThinking = false; res = await callGemini(models[i], false); }
+          if (!busy(res.status)) break outer;
+          if (attempt === 0) await sleep(1500);
+        }
       }
     } catch {
       return json({ error: "ai_unreachable" }, 502);
     }
     if (res.status === 429) return json({ error: "ai_quota" }, 429);
+    if (busy(res.status)) return json({ error: "ai_busy", status: res.status }, 503);
     if (!res.ok) return json({ error: "ai_error", status: res.status }, 502);
 
     let result;

@@ -13,6 +13,7 @@ binding = "ASSETS"
 # Settings you can change by editing this file on GitHub (each change redeploys).
 [vars]
 GEMINI_MODEL = "gemini-flash-latest" # use a current Flash model from Google AI Studio if this stops working
+GEMINI_FALLBACK_MODEL = "gemini-flash-lite-latest" # used when the main model is busy; set "" to turn off
 DAILY_LIMIT = "5"                    # analyses per person per day (needs the KV block below)
 ALLOWED_ORIGINS = ""                 # empty = only this site may use the API
 THINKING_LEVEL = "low"               # "low" = faster answers; "default" lets the model decide

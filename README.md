@@ -69,6 +69,7 @@ Settings live in `wrangler.toml`, not the Cloudflare dashboard, because each dep
 |---|---|---|
 | "Refused to connect" / `ERR_CONNECTION_REFUSED` on Wi‑Fi, but it works on mobile data | That network or internet provider blocks `*.workers.dev` addresses | Try DNS `1.1.1.1` / `8.8.8.8` on the device or router. If that doesn't help, the provider is blocking it, so add a custom domain (below) |
 | `{"error":"not_found"}` or "The API is running…" in Cloudflare's code editor | The dashboard code preview runs only the script, without the `site/` files | Normal. Open the live link instead |
+| "Google's AI is busy" (`ai_busy`) | Gemini overloaded; the site already retried and tried the backup model | Wait a minute and try again |
 | "Something went wrong" after uploading a photo | Missing or wrong `GEMINI_API_KEY`, or the model was renamed | Re-add the secret; change `GEMINI_MODEL` in `wrangler.toml` |
 | "Free AI quota is used up" | Gemini free-tier daily limit reached | Wait for the reset, or use **Copy prompt** |
 
