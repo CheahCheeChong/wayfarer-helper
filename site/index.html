@@ -126,7 +126,7 @@
   .verdict { text-align: center; margin: 40px 0 6px; }
   .verdict .word { font: 600 2.25rem/1 var(--mark); letter-spacing: .04em; text-transform: uppercase; }
   .verdict .sub { font-size: .9375rem; color: var(--ink-2); margin-top: 6px; }
-  .strong-c { color: var(--ok); } .possible-c { color: var(--warn); } .unlikely-c { color: var(--bad); }
+  .strong-c { color: var(--ok); } .possible-c { color: #CF5A0A; } .unlikely-c { color: var(--bad); }
   .hard { display: flex; gap: 10px; background: var(--bad-bg); color: #7E1A14; border: 1px solid #EBB7B2; border-radius: var(--r); padding: 12px 14px; font-size: .9375rem; margin: 14px 0 0; }
   .checks { list-style: none; margin: 18px 0 0; padding: 0; }
   .checks li { display: flex; gap: 12px; padding: 12px 14px; align-items: flex-start; }
@@ -556,7 +556,7 @@ function fillList(id, items) {
   return !!(items && items.length);
 }
 
-const INK = { strong: "#1C7342", possible: "#8A5200", unlikely: "#B3261E" };
+const INK = { strong: "#1C7342", possible: "#CF5A0A", unlikely: "#B3261E" };
 function postmarkSVG(rating) {
   const ink = INK[rating] || INK.possible;
   const word = (t(rating) || rating).toUpperCase();

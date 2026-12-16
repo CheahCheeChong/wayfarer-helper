@@ -10,7 +10,7 @@ colors:
   postal-red: "#B3261E"
   postal-red-pressed: "#8F1E18"
   verdict-strong: "#1C7342"
-  verdict-possible: "#8A5200"
+  verdict-possible: "#CF5A0A"
   verdict-unlikely: "#B3261E"
   tint-strong: "#E3F1E8"
   tint-possible: "#FBEFD9"

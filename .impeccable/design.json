@@ -36,7 +36,7 @@
       "html": "<input class=\"ds-in\" placeholder=\"Taman Rekreasi Jalan Ibrahim\">",
       "css": ".ds-in{width:100%;padding:12px;border:1px solid #C7D2E0;border-radius:10px;background:#FAFCFE;font:16px system-ui,sans-serif;color:#16254A}.ds-in:focus{outline:2px solid #2F6BDE;border-color:transparent}" },
     { "name": "Verdict postmark", "kind": "custom", "description": "Signature: rating struck onto the photo stamp.",
-      "html": "<svg class=\"ds-pm\" viewBox=\"0 0 132 132\"><g fill=\"none\" stroke=\"#8A5200\"><circle cx=\"66\" cy=\"66\" r=\"58\" stroke-width=\"3.2\"/><circle cx=\"66\" cy=\"66\" r=\"45\" stroke-width=\"1.6\"/></g><text x=\"66\" y=\"70\" text-anchor=\"middle\" font-size=\"19\" fill=\"#8A5200\" font-weight=\"600\">POSSIBLE</text></svg>",
+      "html": "<svg class=\"ds-pm\" viewBox=\"0 0 132 132\"><g fill=\"none\" stroke=\"#CF5A0A\"><circle cx=\"66\" cy=\"66\" r=\"58\" stroke-width=\"3.2\"/><circle cx=\"66\" cy=\"66\" r=\"45\" stroke-width=\"1.6\"/></g><text x=\"66\" y=\"70\" text-anchor=\"middle\" font-size=\"19\" fill=\"#CF5A0A\" font-weight=\"600\">POSSIBLE</text></svg>",
       "css": ".ds-pm{width:132px;height:132px;transform:rotate(-12deg);font-family:'Arial Narrow',sans-serif;letter-spacing:.08em}" },
     { "name": "Header band", "kind": "nav", "refersTo": "header-band", "description": "Title and language switch.",
       "html": "<div class=\"ds-hd\"><b>Nomination helper</b><span>EN · BM · 中文</span></div>",
