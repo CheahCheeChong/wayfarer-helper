@@ -38,6 +38,7 @@ wrangler.toml     settings (model, daily limit, KV)
 ### 3. Add the API key
 1. Open the new `wayfarer-helper` Worker → **Settings → Variables and Secrets → Add**.
 2. Choose type **Secret**, name `GEMINI_API_KEY`, paste the key, and **Deploy**.
+   Use type **Secret**, not **Text**. `keep_vars = true` in `wrangler.toml` keeps it from being removed on each deploy.
 
 ### 4. Turn on the daily limit (recommended)
 1. In Cloudflare go to **Storage & Databases → KV → Create**, name it `wayfarer-rate-limit`, and copy its **ID**.

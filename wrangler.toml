@@ -2,6 +2,9 @@ name = "wayfarer-helper"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
 
+# Keep the Gemini key (and anything else added in the Cloudflare dashboard) on every deploy.
+keep_vars = true
+
 # The website: everything in /site is served for free as static assets.
 [assets]
 directory = "./site"
