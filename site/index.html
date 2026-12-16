@@ -694,6 +694,7 @@
         </ul>
       </div>
       <p class="sp-foot" data-t="footer"></p>
+      <p class="sp-foot" id="appVersion" style="margin-top:2px"></p>
     </div>
 
     <div id="sp-setup" hidden>
@@ -848,6 +849,7 @@
 </section>
 
 <script>
+const APP_VERSION = "2026-12-16.3 (trainer code walkthrough in Edit)";
 // API location. Leave empty when the Worker serves this page (the default setup).
 const WORKER_URL = "";
 
@@ -2192,6 +2194,7 @@ function finishWelcome() { setOnboarded(); welcomeMode = false; closeSettings();
 $("welcomeDone").onclick = finishWelcome;
 
 // ---- Start ----
+$("appVersion").textContent = "Version " + APP_VERSION;
 loadMe().then(() => {
   if (!me && !onboarded() && !location.hash) openSettings("setup", { welcome: true });
 });
